@@ -1,2 +1,39 @@
 # gallium-watch
+
 Open-source monitor for the gallium supply chain: public data pipeline, supply chain graph, and an analyst agent that cites every claim.
+
+**Status:** the USGS ingest works. Trade data, Federal Register data, the graph and the agent are not built yet.
+
+## Quick start
+
+Needs [uv](https://docs.astral.sh/uv/).
+
+```sh
+uv sync
+uv run gallium-watch ingest-usgs
+```
+
+This downloads the USGS Mineral Commodity Summaries 2026 data release, checks it against the
+published checksum, and loads the gallium rows into `data/watch.duckdb`. If you already have the CSV,
+pass it with `--file`.
+
+## Layout
+
+| Path | Contents |
+| --- | --- |
+| `config/minerals/` | One YAML file per mineral: data source ids and trade codes |
+| `src/gallium_watch/ingest/` | One module per data source |
+| `src/gallium_watch/sql/` | Database migrations and the country list |
+| `docs/schema.md` | Tables, rules and known traps in the data |
+| `data/` | Raw downloads and the database (not committed) |
+
+## Development
+
+```sh
+uv run ruff check . && uv run ruff format --check . && uv run mypy && uv run pytest
+```
+
+## Data
+
+USGS data is in the public domain: U.S. Geological Survey, Mineral Commodity Summaries 2026 Data
+Release, https://doi.org/10.5066/P1WKQ63T.
