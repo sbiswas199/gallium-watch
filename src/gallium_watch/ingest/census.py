@@ -92,6 +92,8 @@ def fetch(client: httpx.Client, *, code: str, year: int, api_key: str) -> bytes 
         raise RuntimeError(f"Census request failed: {type(error).__name__}") from None
     if response.status_code == 204:
         return None
+    if response.is_redirect:  # Census redirects to an error page when it rejects the key.
+        raise RuntimeError("Census rejected the request. Check that CENSUS_API_KEY is valid.")
     if response.status_code != 200:
         detail = response.text[:200].replace(api_key, "***")
         raise RuntimeError(f"Census returned HTTP {response.status_code}: {detail}")

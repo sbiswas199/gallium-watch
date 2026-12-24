@@ -133,6 +133,7 @@ def test_fetch_treats_no_content_as_no_records() -> None:
     "reply",
     [
         httpx.Response(400, text="error: bad request for key=secret"),
+        httpx.Response(302, headers={"location": "https://api.census.gov/data/invalid_key.html"}),
         httpx.Response(200, html="<title>Invalid Key</title>"),
     ],
 )
