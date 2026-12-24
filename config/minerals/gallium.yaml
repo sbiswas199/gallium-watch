@@ -12,6 +12,10 @@ usgs:
       doi: 10.5066/P1WKQ63T
       published: 2026-02-06
 
+census:
+  # Early enough to show trade before China's 2023 export licensing.
+  imports_since: 2018
+
 # HS (Harmonized System) codes are the customs classification for traded goods.
 # Only the first 6 digits are shared worldwide; longer codes are national.
 trade_codes:

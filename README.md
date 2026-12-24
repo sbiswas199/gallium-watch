@@ -2,7 +2,7 @@
 
 Open-source monitor for the gallium supply chain: public data pipeline, supply chain graph, and an analyst agent that cites every claim.
 
-**Status:** the USGS ingest works. Trade data, Federal Register data, the graph and the agent are not built yet.
+**Status:** the USGS ingest works. The US import ingest is written but has not run on live data yet. Federal Register data, the graph and the agent are not built yet.
 
 ## Quick start
 
@@ -16,6 +16,14 @@ uv run gallium-watch ingest-usgs
 This downloads the USGS Mineral Commodity Summaries 2026 data release, checks it against the
 published checksum, and loads the gallium rows into `data/watch.duckdb`. If you already have the CSV,
 pass it with `--file`.
+
+US imports come from the Census Bureau, which needs a
+[free API key](https://api.census.gov/data/key_signup.html):
+
+```sh
+export CENSUS_API_KEY=your-key
+uv run gallium-watch ingest-trade
+```
 
 ## Layout
 
@@ -37,3 +45,6 @@ uv run ruff check . && uv run ruff format --check . && uv run mypy && uv run pyt
 
 USGS data is in the public domain: U.S. Geological Survey, Mineral Commodity Summaries 2026 Data
 Release, https://doi.org/10.5066/P1WKQ63T.
+
+US import data comes from the Census Bureau Data API. This product uses the Census Bureau Data API but
+is not endorsed or certified by the Census Bureau.
