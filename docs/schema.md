@@ -11,7 +11,8 @@ new numbered file. Column comments are stored in the database: `SELECT * FROM du
 | `source_document` | one distinct file or API response, with its hash and a local copy | every ingest |
 | `country`, `country_alias` | a country, and a spelling that a source uses for it | `sql/countries.csv` |
 | `usgs_observation` | one published USGS table cell | `ingest-usgs` |
-| `trade_flow` | customs trade for one code, partner and period | not built yet |
+| `trade_flow` | customs trade for one code, partner and month | `ingest-trade` |
+| `trade_flow_current` | view: `trade_flow` with only the newest download | |
 | `regulatory_document` | one Federal Register document | not built yet |
 
 Graph node and edge tables come with the graph itself.
@@ -38,8 +39,23 @@ again changes nothing. If USGS replaces a file, both versions stay, so filter on
 | `small`, `net_exporter` | `s`, `E` | null |
 | `missing`, `unparsed` | blank, or any other text | null |
 
+**Trade revisions stay side by side too.** Census revises past months, and each code and year is
+its own source. Query `trade_flow_current`, or revised months are counted twice.
+
+**A missing quantity is null, not zero.** Census flags quantities it does not have. `quantity_kg`
+is also null when a code is measured in another unit, so check `quantity_unit`.
+
+**Country rows must add up.** The trade ingest stops if the countries in a month do not sum to the
+total that Census publishes for that month.
+
 ## Traps in the gallium data
 
+- **Trade shows where goods came from, not who made the metal.** Census records the country of
+  origin, so gallium refined in Canada from imported scrap counts as Canadian.
+- **Imports are "for consumption"**, the basis USGS uses. They leave out goods held in bonded
+  warehouses. Comtrade reports general imports, so the two do not match exactly.
+- **Do not add wafers to metal.** Gallium arsenide wafer weights are gross weight, and much of that
+  is arsenic.
 - **The 2025 world total is rounded.** It prints as 900,000 kg, the same as China alone, although
   Japan and Russia add 9,000 kg. Compute shares from the sum of the countries, not the total.
 - **US production appears twice**, in the salient statistics section and in the world section.
@@ -58,5 +74,15 @@ FROM usgs_observation
 WHERE mineral_id = 'gallium' AND edition = 2026 AND year_start = 2025
   AND section LIKE 'World%' AND statistic = 'Production'
   AND area_type = 'country' AND value > 0
+ORDER BY kg DESC;
+```
+
+## Example: who sells gallium metal to the US
+
+```sql
+SELECT partner_raw, sum(quantity_kg) AS kg, sum(value_usd) AS usd
+FROM trade_flow_current
+WHERE commodity_code = '8112921000' AND year(period_start) = 2024
+GROUP BY partner_raw
 ORDER BY kg DESC;
 ```

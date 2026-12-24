@@ -2,14 +2,17 @@
 
 import argparse
 import logging
+import os
 from collections.abc import Sequence
+from datetime import UTC, datetime
 from pathlib import Path
 
+import duckdb
 import httpx
 
 from gallium_watch import db
-from gallium_watch.config import load_mineral
-from gallium_watch.ingest import usgs
+from gallium_watch.config import MineralConfig, load_mineral
+from gallium_watch.ingest import census, usgs
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -21,7 +24,30 @@ def _parser() -> argparse.ArgumentParser:
     ingest = commands.add_parser("ingest-usgs", help="load USGS Mineral Commodity Summaries")
     ingest.add_argument("--edition", type=int, help="edition year (default: newest configured)")
     ingest.add_argument("--file", type=Path, help="use a CSV already downloaded from USGS")
+    commands.add_parser("ingest-trade", help="load US imports from Census (needs CENSUS_API_KEY)")
     return parser
+
+
+def _ingest_trade(con: duckdb.DuckDBPyConnection, mineral: MineralConfig, data_dir: Path) -> None:
+    api_key = os.environ.get("CENSUS_API_KEY")
+    if not api_key:
+        raise SystemExit(
+            "Set CENSUS_API_KEY first. Keys are free: https://api.census.gov/data/key_signup.html"
+        )
+    years = range(mineral.census.imports_since, datetime.now(UTC).year + 1)
+    with httpx.Client(timeout=60) as client:
+        for code in mineral.us_import_codes:
+            rows = 0
+            for year in years:
+                content = census.fetch(client, code=code.code, year=year, api_key=api_key)
+                if content is None:
+                    print(f"{code.code} {year}: no records")
+                    continue
+                result = census.ingest(
+                    con, mineral=mineral, code=code, year=year, content=content, data_dir=data_dir
+                )
+                rows += result.rows
+            print(f"Loaded {rows} rows for {code.code} ({code.description})")
 
 
 def main(argv: Sequence[str] | None = None) -> None:
@@ -33,6 +59,9 @@ def main(argv: Sequence[str] | None = None) -> None:
     with db.connect(db_path) as con:
         if args.command == "init":
             print(f"Database ready at {db_path}")
+            return
+        if args.command == "ingest-trade":
+            _ingest_trade(con, mineral, args.data_dir)
             return
         release = mineral.usgs.release(args.edition)
         if args.file:
