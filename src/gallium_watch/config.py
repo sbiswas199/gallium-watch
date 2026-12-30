@@ -36,6 +36,11 @@ class UsgsConfig(_Strict):
         raise ValueError(f"USGS edition {edition} is not configured (known: {known})")
 
 
+class CensusConfig(_Strict):
+    imports_since: int = Field(ge=2010)
+    """First year to load. The Census API starts in 2010."""
+
+
 class TradeCode(_Strict):
     code: str
     system: Literal["HS6", "HTS"]
@@ -49,7 +54,12 @@ class MineralConfig(_Strict):
     name: str
     symbol: str
     usgs: UsgsConfig
+    census: CensusConfig
     trade_codes: list[TradeCode]
+
+    @property
+    def us_import_codes(self) -> list[TradeCode]:
+        return [code for code in self.trade_codes if code.system == "HTS"]
 
 
 def load_mineral(path: Path) -> MineralConfig:
