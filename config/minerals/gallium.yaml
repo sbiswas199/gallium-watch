@@ -1,0 +1,33 @@
+# Everything mineral-specific lives here. To add a mineral, copy this file.
+id: gallium
+name: Gallium
+symbol: Ga
+
+usgs:
+  # Matched case-insensitively against the "MCS chapter" and "Commodity" columns.
+  commodities: [Gallium]
+  releases:
+    - edition: 2026
+      sciencebase_item: 69837e43b66b01367d7ec7c7
+      doi: 10.5066/P1WKQ63T
+      published: 2026-02-06
+
+# HS (Harmonized System) codes are the customs classification for traded goods.
+# Only the first 6 digits are shared worldwide; longer codes are national.
+trade_codes:
+  - code: "8112921000"
+    system: HTS
+    description: Gallium, unwrought (US tariff schedule)
+    exact: true
+  - code: "3818000010"
+    system: HTS
+    description: Gallium arsenide wafers, doped (US tariff schedule)
+    exact: true
+  - code: "2853909010"
+    system: HTS
+    description: Gallium arsenide wafers, undoped (US tariff schedule)
+    exact: true
+  - code: "811292"
+    system: HS6
+    description: Basket of gallium and other minor metals, unwrought. Not gallium-only.
+    exact: false
