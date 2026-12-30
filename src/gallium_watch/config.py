@@ -41,6 +41,13 @@ class CensusConfig(_Strict):
     """First year to load. The Census API starts in 2010."""
 
 
+class FederalRegisterConfig(_Strict):
+    since: date
+    search_term: str = Field(min_length=1)
+    incidental_phrases: list[str] = []
+    """Phrases that contain the search term but say nothing about the mineral's supply."""
+
+
 class TradeCode(_Strict):
     code: str
     system: Literal["HS6", "HTS"]
@@ -55,6 +62,7 @@ class MineralConfig(_Strict):
     symbol: str
     usgs: UsgsConfig
     census: CensusConfig
+    federal_register: FederalRegisterConfig
     trade_codes: list[TradeCode]
 
     @property

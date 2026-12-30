@@ -13,7 +13,8 @@ new numbered file. Column comments are stored in the database: `SELECT * FROM du
 | `usgs_observation` | one published USGS table cell | `ingest-usgs` |
 | `trade_flow` | customs trade for one code, partner and month | `ingest-trade` |
 | `trade_flow_current` | view: `trade_flow` with only the newest download | |
-| `regulatory_document` | one Federal Register document | not built yet |
+| `regulatory_document` | one US government rule or notice that names the mineral | `ingest-federal-register` |
+| `regulatory_document_current` | view: `regulatory_document` with only the newest version of each | |
 
 Graph node and edge tables come with the graph itself.
 
@@ -49,6 +50,10 @@ is also null when a code is measured in another unit, so check `quantity_unit`.
 **Country rows must add up.** The trade ingest stops if the countries in a month do not sum to the
 total that Census publishes for that month.
 
+**Passing mentions are marked, not deleted.** `regulatory_document.is_incidental` is true when
+every mention in the excerpt is one of the `incidental_phrases` in the mineral's config file.
+Most analysis should filter on `NOT is_incidental`.
+
 ## Traps in the gallium data
 
 - **Undoped wafer weights are unreliable.** From September 2025, code 2853909010 shows large
@@ -70,6 +75,14 @@ total that Census publishes for that month.
   table does not cover.
 - **HS 811292 is a basket.** The international 6-digit trade code mixes gallium with germanium,
   indium and other metals. `trade_flow.is_exact` marks which rows are gallium only.
+
+- **Most Federal Register matches are noise.** Of the 166 documents from 2018 to 2026-12-30, 99 name
+  gallium only in passing. Most are solar panel tariff notices that mention copper indium gallium
+  selenide panels just to exclude them.
+- **An excerpt is not the document.** The Federal Register picks the passages, so gallium may be
+  named elsewhere too. Its full-text pages refuse scripts, so only the excerpt is stored.
+- **The search finds only documents that say "gallium".** The April 2025 notice that opened the
+  national security investigation of critical mineral imports (2025-07273) is not in the results.
 
 ## Check against USGS
 
@@ -96,6 +109,16 @@ WHERE mineral_id = 'gallium' AND edition = 2026 AND year_start = 2025
   AND section LIKE 'World%' AND statistic = 'Production'
   AND area_type = 'country' AND value > 0
 ORDER BY kg DESC;
+```
+
+## Example: recent US government actions on gallium
+
+```sql
+SELECT publication_date, document_type, title, excerpt, html_url
+FROM regulatory_document_current
+WHERE mineral_id = 'gallium' AND NOT is_incidental
+ORDER BY publication_date DESC
+LIMIT 20;
 ```
 
 ## Example: who sells gallium metal to the US

@@ -12,7 +12,7 @@ import httpx
 
 from gallium_watch import db
 from gallium_watch.config import MineralConfig, load_mineral
-from gallium_watch.ingest import census, usgs
+from gallium_watch.ingest import census, federal_register, usgs
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -25,6 +25,9 @@ def _parser() -> argparse.ArgumentParser:
     ingest.add_argument("--edition", type=int, help="edition year (default: newest configured)")
     ingest.add_argument("--file", type=Path, help="use a CSV already downloaded from USGS")
     commands.add_parser("ingest-trade", help="load US imports from Census (needs CENSUS_API_KEY)")
+    commands.add_parser(
+        "ingest-federal-register", help="load US government rules and notices that name the mineral"
+    )
     return parser
 
 
@@ -50,6 +53,18 @@ def _ingest_trade(con: duckdb.DuckDBPyConnection, mineral: MineralConfig, data_d
             print(f"Loaded {rows} rows for {code.code} ({code.description})")
 
 
+def _ingest_federal_register(
+    con: duckdb.DuckDBPyConnection, mineral: MineralConfig, data_dir: Path
+) -> None:
+    with httpx.Client(timeout=60) as client:
+        records = federal_register.fetch(client, mineral.federal_register)
+    result = federal_register.ingest(con, mineral=mineral, records=records, data_dir=data_dir)
+    print(
+        f"Loaded {result.documents} Federal Register documents that name {mineral.name.lower()}: "
+        f"{result.added} new or changed, {result.incidental} name it only in passing"
+    )
+
+
 def main(argv: Sequence[str] | None = None) -> None:
     logging.basicConfig(level=logging.WARNING, format="%(levelname)s: %(message)s")
     args = _parser().parse_args(argv)
@@ -62,6 +77,9 @@ def main(argv: Sequence[str] | None = None) -> None:
             return
         if args.command == "ingest-trade":
             _ingest_trade(con, mineral, args.data_dir)
+            return
+        if args.command == "ingest-federal-register":
+            _ingest_federal_register(con, mineral, args.data_dir)
             return
         release = mineral.usgs.release(args.edition)
         if args.file:

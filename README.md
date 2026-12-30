@@ -2,7 +2,7 @@
 
 Open-source monitor for the gallium supply chain: public data pipeline, supply chain graph, and an analyst agent that cites every claim.
 
-**Status:** the USGS and US import ingests work. Federal Register data, the graph and the agent are not built yet.
+**Status:** the USGS, US import and Federal Register ingests work. The graph and the agent are not built yet.
 
 ## Quick start
 
@@ -25,11 +25,17 @@ export CENSUS_API_KEY=your-key
 uv run gallium-watch ingest-trade
 ```
 
+US government rules and notices that name gallium come from the Federal Register, with no key:
+
+```sh
+uv run gallium-watch ingest-federal-register
+```
+
 ## Layout
 
 | Path | Contents |
 | --- | --- |
-| `config/minerals/` | One YAML file per mineral: data source ids and trade codes |
+| `config/minerals/` | One YAML file per mineral: data source ids, trade codes and search terms |
 | `src/gallium_watch/ingest/` | One module per data source |
 | `src/gallium_watch/sql/` | Database migrations and the country list |
 | `docs/schema.md` | Tables, rules and known traps in the data |
@@ -48,3 +54,6 @@ Release, https://doi.org/10.5066/P1WKQ63T.
 
 US import data comes from the Census Bureau Data API. This product uses the Census Bureau Data API but
 is not endorsed or certified by the Census Bureau.
+
+Rules and notices come from the [Federal Register API](https://www.federalregister.gov/developers/documentation/api/v1).
+Federal Register documents are in the public domain.
