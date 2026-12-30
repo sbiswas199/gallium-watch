@@ -16,6 +16,25 @@ census:
   # Early enough to show trade before China's 2023 export licensing.
   imports_since: 2018
 
+federal_register:
+  since: 2018-01-01
+  search_term: gallium
+  # A document that names gallium only in these phrases is kept but marked is_incidental.
+  # Case and punctuation are ignored.
+  incidental_phrases:
+    # Thin-film solar panels, named only to exclude them from tariffs on silicon panels.
+    - copper indium gallium selenide
+    - copper indium gallium diselenide
+    - copper indium gallium (di)selenide
+    # Radioactive gallium-68 and other medicines.
+    - gallium-68
+    - gallium (Ga)-68
+    - gallium DOTATOC
+    - F-18 gallium
+    - injection, gallium nitrate
+    # A plant, island bedstraw.
+    - gallium catalinense
+
 # HS (Harmonized System) codes are the customs classification for traded goods.
 # Only the first 6 digits are shared worldwide; longer codes are national.
 trade_codes:
