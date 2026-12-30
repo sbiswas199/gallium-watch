@@ -41,6 +41,7 @@ again changes nothing. If USGS replaces a file, both versions stay, so filter on
 
 **Trade revisions stay side by side too.** Census revises past months, and each code and year is
 its own source. Query `trade_flow_current`, or revised months are counted twice.
+The saved response has its records sorted, because Census returns them in varying order.
 
 **A missing quantity is null, not zero.** Census flags quantities it does not have. `quantity_kg`
 is also null when a code is measured in another unit, so check `quantity_unit`.
@@ -50,6 +51,11 @@ total that Census publishes for that month.
 
 ## Traps in the gallium data
 
+- **Undoped wafer weights are unreliable.** From September 2025, code 2853909010 shows large
+  Chinese shipments at about $0.20 to $0.35 per kilogram, far too cheap to be wafers. They are
+  probably another product filed under the wrong code. Check price per kilogram before using it.
+- **Some metal is unusually cheap.** Singapore's 2026 gallium averages about $90 per kilogram,
+  against about $1,100 overall, so it may be scrap or low-grade material.
 - **Trade shows where goods came from, not who made the metal.** Census records the country of
   origin, so gallium refined in Canada from imported scrap counts as Canadian.
 - **Imports are "for consumption"**, the basis USGS uses. They leave out goods held in bonded
@@ -64,6 +70,21 @@ total that Census publishes for that month.
   table does not cover.
 - **HS 811292 is a basket.** The international 6-digit trade code mixes gallium with germanium,
   indium and other metals. `trade_flow.is_exact` marks which rows are gallium only.
+
+## Check against USGS
+
+USGS builds its import figures from the same Census data, so the two should agree. As downloaded on
+2026-12-30, gallium metal in kilograms:
+
+| Year | Census | USGS 2026 edition | Census $/kg | USGS $/kg |
+| --- | --- | --- | --- | --- |
+| 2021 | 8,885 | 8,890 | 277 | 277 |
+| 2022 | 11,350 | 11,400 | 432 | 432 |
+| 2023 | 11,438 | 11,400 | 365 | 365 |
+| 2024 | 10,994 | 11,000 | 439 | 439 |
+| 2025 | 24,071 | 25,000 (estimate) | 688 | 580 (estimate) |
+
+Doped and undoped wafers together match USGS within 0.5% for 2021 to 2024.
 
 ## Example: who produces gallium
 

@@ -1,1 +1,2 @@
 tests/fixtures/*.csv -text
+tests/fixtures/*.json -text

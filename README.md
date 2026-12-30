@@ -2,7 +2,7 @@
 
 Open-source monitor for the gallium supply chain: public data pipeline, supply chain graph, and an analyst agent that cites every claim.
 
-**Status:** the USGS ingest works. The US import ingest is written but has not run on live data yet. Federal Register data, the graph and the agent are not built yet.
+**Status:** the USGS and US import ingests work. Federal Register data, the graph and the agent are not built yet.
 
 ## Quick start
 

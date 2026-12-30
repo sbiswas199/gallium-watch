@@ -102,6 +102,14 @@ def fetch(client: httpx.Client, *, code: str, year: int, api_key: str) -> bytes 
     return response.content
 
 
+def sort_records(content: bytes) -> bytes:
+    """Census returns the same records in varying order. Sorting them keeps the hash stable, so
+    a repeat download is not mistaken for a revision."""
+    header, *records = json.loads(content)
+    lines = [json.dumps(row) for row in (header, *sorted(records, key=json.dumps))]
+    return ("[" + ",\n".join(lines) + "]\n").encode()
+
+
 def parse_response(
     content: bytes,
     *,
@@ -129,7 +137,7 @@ def parse_response(
             continue
         if row["SUMMARY_LVL"] != "DET" or not _COUNTRY_CODE.match(row["CTY_CODE"]):
             continue
-        # The flag is "M" when the quantity is missing, in which case the number is not a zero.
+        # The flag is normally "-". "M" means the quantity is missing, so its number is not a zero.
         is_missing = row["CON_QY1_MO_FLAG"] == "M" or row["CON_QY1_MO"] is None
         quantity = None if is_missing else float(row["CON_QY1_MO"])
         unit = (row["UNIT_QY1"] or "").strip().upper()
@@ -180,7 +188,8 @@ def ingest(
     content: bytes,
     data_dir: Path,
 ) -> IngestResult:
-    """Store the raw response and replace this source's rows."""
+    """Store the response, with its records sorted, and replace this source's rows."""
+    content = sort_records(content)
     sha256 = hashlib.sha256(content).hexdigest()
     source_id = f"census-imports-{code.code}-{year}-{sha256[:12]}"
     rows = parse_response(

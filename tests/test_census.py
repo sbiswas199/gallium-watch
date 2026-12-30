@@ -1,4 +1,7 @@
-"""The rows here are made up in the documented response shape. They are not real trade figures."""
+"""Most rows here are made up in the shape Census returns, and are not real trade figures.
+
+The fixture is a real response, saved unchanged.
+"""
 
 import json
 from pathlib import Path
@@ -15,6 +18,7 @@ HEADER = [
     "CTY_CODE", "CTY_NAME", "SUMMARY_LVL", "UNIT_QY1", "CON_QY1_MO", "CON_QY1_MO_FLAG",
     "CON_VAL_MO", "I_COMMODITY", "COMM_LVL", "time",
 ]  # fmt: skip
+FIXTURE = Path(__file__).parent / "fixtures" / "census_gallium_metal_2024.json"
 CODE = "8112921000"
 TOTAL = "TOTAL FOR ALL COUNTRIES"
 
@@ -27,7 +31,7 @@ def record(
     quantity: int = 10,
     level: str = "DET",
     unit: str = "KG",
-    flag: str | None = None,
+    flag: str = "-",
     month: str = "2024-01",
 ) -> list[str | None]:
     return [cty, name, level, unit, str(quantity), flag, str(value), CODE, "HS10", month]
@@ -65,8 +69,9 @@ def test_ingest_keeps_countries_and_cites_the_raw_row(
         "SELECT source_row, partner_iso3, quantity_kg, value_usd, raw_path, url "
         "FROM trade_flow JOIN source_document USING (source_id) ORDER BY source_row"
     ).fetchall()
-    assert [row[:4] for row in rows] == [(5, "DEU", 2.0, 200.0), (6, "KOR", 3.0, 300.0)]
-    assert (tmp_path / rows[0][4]).read_bytes() == content
+    assert [row[:4] for row in rows] == [(4, "DEU", 2.0, 200.0), (6, "KOR", 3.0, 300.0)]
+    saved = json.loads((tmp_path / rows[0][4]).read_bytes())
+    assert [saved[row[0] - 1][1] for row in rows] == ["GERMANY", "KOREA, SOUTH"]
     assert "key=" not in rows[0][5]
     assert result.unknown_partners == []
 
@@ -85,7 +90,7 @@ def test_missing_and_non_kilogram_quantities_are_not_reported_as_kilograms(
         "SELECT partner_iso3, quantity, quantity_unit, quantity_kg FROM trade_flow "
         "ORDER BY source_row"
     ).fetchall()
-    assert rows == [("CHN", 0.0, "KG", 0.0), ("JPN", None, "KG", None), ("DEU", 7.0, "NO", None)]
+    assert rows == [("DEU", 7.0, "NO", None), ("CHN", 0.0, "KG", 0.0), ("JPN", None, "KG", None)]
 
 
 def test_unknown_partner_is_kept_and_reported(
@@ -107,6 +112,16 @@ def test_countries_must_add_up_to_the_published_total(
         run(con, mineral, tmp_path, response(*records, record("5700", "CHINA", 5)))
 
 
+def test_the_same_records_in_another_order_are_not_a_revision(
+    con: duckdb.DuckDBPyConnection, mineral: MineralConfig, tmp_path: Path
+) -> None:
+    records = [record("-", TOTAL, 3), record("5700", "CHINA", 1), record("4280", "GERMANY", 2)]
+    first = run(con, mineral, tmp_path, response(*records))
+    second = run(con, mineral, tmp_path, response(*reversed(records)))
+    assert first == second
+    assert con.execute("SELECT count(*) FROM trade_flow").fetchone() == (2,)
+
+
 def test_current_view_uses_only_the_newest_revision(
     con: duckdb.DuckDBPyConnection, mineral: MineralConfig, tmp_path: Path
 ) -> None:
@@ -118,6 +133,18 @@ def test_current_view_uses_only_the_newest_revision(
         "SELECT (SELECT count(*) FROM trade_flow), (SELECT sum(value_usd) FROM trade_flow_current)"
     ).fetchone()
     assert counts == (2, 120.0)
+
+
+def test_real_2024_response_matches_usgs(
+    con: duckdb.DuckDBPyConnection, mineral: MineralConfig, tmp_path: Path
+) -> None:
+    """USGS publishes 11,000 kg at $439 per kilogram for 2024."""
+    result = run(con, mineral, tmp_path, FIXTURE.read_bytes())
+    totals = con.execute(
+        "SELECT sum(quantity_kg), round(sum(value_usd) / sum(quantity_kg)) FROM trade_flow_current"
+    ).fetchone()
+    assert (result.rows, result.unknown_partners) == (81, [])
+    assert totals == (10994.0, 439.0)
 
 
 def fetch_with(reply: httpx.Response) -> bytes | None:
