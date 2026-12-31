@@ -20,6 +20,7 @@ new numbered file. Column comments are stored in the database: `SELECT * FROM du
 | `supply_step` | one product being made into the next | `ingest-companies` |
 | `country_fact` | a country-level fact from a document, such as who refines gallium | `ingest-companies` |
 | `company_evidence` | one quote behind any of the five above, with its source | `ingest-companies` |
+| `background_note` | a hand-picked fact that no table holds, such as an export ban, with its quote | `ingest-notes` |
 | `graph_node`, `graph_edge` | the supply chain graph: a thing, and a link between two things | `build-graph` |
 | `graph_edge_source` | one source behind an edge, with its quote | `build-graph` |
 

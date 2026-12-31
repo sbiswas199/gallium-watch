@@ -54,6 +54,8 @@ class TradeCode(_Strict):
     description: str
     exact: bool
     """False when the code also covers other materials."""
+    caution: str | None = None
+    """What a reader must know before using the figures. The agent sees it beside every figure."""
 
 
 class ImportMeasure(_Strict):
@@ -75,6 +77,8 @@ class MineralConfig(_Strict):
     id: str = Field(pattern=r"^[a-z][a-z0-9_]*$")
     name: str
     symbol: str
+    abbreviations: dict[str, str] = {}
+    """Short forms the agent may use, and the lower-case words they stand for."""
     usgs: UsgsConfig
     census: CensusConfig
     federal_register: FederalRegisterConfig

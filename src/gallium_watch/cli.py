@@ -7,13 +7,17 @@ from collections.abc import Sequence
 from datetime import UTC, datetime
 from pathlib import Path
 
+import anthropic
 import duckdb
 import httpx
 
 from gallium_watch import db
+from gallium_watch.agent import analyst
+from gallium_watch.agent.evidence import Ledger
+from gallium_watch.agent.tools import Context
 from gallium_watch.config import MineralConfig, load_mineral
 from gallium_watch.graph import build, export
-from gallium_watch.ingest import census, companies, federal_register, usgs
+from gallium_watch.ingest import census, companies, federal_register, notes, usgs
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -32,10 +36,17 @@ def _parser() -> argparse.ArgumentParser:
     commands.add_parser(
         "ingest-companies", help="load the hand-picked companies and the links between them"
     )
+    commands.add_parser("ingest-notes", help="load the hand-picked background facts")
     graph = commands.add_parser(
         "build-graph", help="build the supply chain graph, its page and its chokepoint tables"
     )
     graph.add_argument("--docs-dir", type=Path, default=Path("docs"))
+    question = commands.add_parser(
+        "ask", help="answer a question from the store, with sources (needs a Claude API key)"
+    )
+    question.add_argument("question")
+    question.add_argument("--model", default=analyst.MODEL)
+    question.add_argument("--out", type=Path, help="also save the answer here, as .md and .json")
     return parser
 
 
@@ -84,6 +95,48 @@ def _ingest_companies(
     )
 
 
+def _ingest_notes(
+    con: duckdb.DuckDBPyConnection, mineral: MineralConfig, config: Path, data_dir: Path
+) -> None:
+    path = config.parent.parent / "notes" / f"{mineral.id}.yaml"
+    result = notes.ingest(con, note_list=notes.load(path), data_dir=data_dir)
+    print(f"Loaded {result.notes} background notes, citing {result.sources} sources")
+
+
+def _ask(
+    con: duckdb.DuckDBPyConnection,
+    mineral: MineralConfig,
+    question: str,
+    model: str,
+    out: Path | None,
+) -> None:
+    graph = build.load(con, mineral.id)
+    if not graph:
+        raise SystemExit("The graph is empty. Run the ingests and build-graph first.")
+    client = anthropic.Anthropic()
+    try:
+        context = Context(con, mineral, graph, Ledger(con))
+        today = datetime.now(UTC).date()
+        answer = analyst.ask(client.messages.create, context, question, today=today, model=model)
+    except anthropic.AuthenticationError:
+        raise SystemExit("Claude rejected the API key. Check ANTHROPIC_API_KEY.") from None
+    except anthropic.APIError as error:
+        raise SystemExit(f"The Claude API request failed: {error.message}") from None
+    except TypeError as error:  # The SDK's own error when it finds no key.
+        if "authentication" not in str(error):
+            raise
+        raise SystemExit(
+            "Set ANTHROPIC_API_KEY first. Keys: https://platform.claude.com/settings/keys"
+        ) from None
+    except analyst.AgentError as error:
+        raise SystemExit(str(error)) from None
+    print(analyst.to_markdown(answer))
+    if out:
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.with_suffix(".md").write_text(analyst.to_markdown(answer), encoding="utf-8")
+        out.with_suffix(".json").write_text(analyst.to_json(answer), encoding="utf-8")
+
+
 def _build_graph(con: duckdb.DuckDBPyConnection, mineral: MineralConfig, docs_dir: Path) -> None:
     build.build(con, mineral)
     graph = build.load(con, mineral.id)
@@ -115,6 +168,12 @@ def main(argv: Sequence[str] | None = None) -> None:
             return
         if args.command == "ingest-companies":
             _ingest_companies(con, mineral, args.config, args.data_dir)
+            return
+        if args.command == "ingest-notes":
+            _ingest_notes(con, mineral, args.config, args.data_dir)
+            return
+        if args.command == "ask":
+            _ask(con, mineral, args.question, args.model, args.out)
             return
         if args.command == "build-graph":
             _build_graph(con, mineral, args.docs_dir)

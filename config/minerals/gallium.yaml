@@ -2,6 +2,7 @@
 id: gallium
 name: Gallium
 symbol: Ga
+abbreviations: {GaN: gallium nitride, GaAs: gallium arsenide}
 
 usgs:
   # Matched case-insensitively against the "MCS chapter" and "Commodity" columns.
@@ -42,14 +43,24 @@ trade_codes:
     system: HTS
     description: Gallium, unwrought (US tariff schedule)
     exact: true
+    caution: >-
+      Customs records the country of origin, not who made the raw gallium. Raw and refined gallium
+      share this code.
   - code: "3818000010"
     system: HTS
     description: Gallium arsenide wafers, doped (US tariff schedule)
     exact: true
+    caution: >-
+      Weights are gross and mostly arsenic, so compare by value. The code covers bare wafers and
+      wafers with grown chip layers. Gallium nitride is mostly grown on silicon or silicon carbide
+      instead, so these figures say little about it.
   - code: "2853909010"
     system: HTS
     description: Gallium arsenide wafers, undoped (US tariff schedule)
     exact: true
+    caution: >-
+      Weights are gross and mostly arsenic, so compare by value. From September 2025, Chinese entries
+      are too cheap per kilogram to be wafers and are probably another product.
   - code: "811292"
     system: HS6
     description: Basket of gallium and other minor metals, unwrought. Not gallium-only.

@@ -2,7 +2,8 @@
 
 Open-source monitor for the gallium supply chain: public data pipeline, supply chain graph, and an analyst agent that cites every claim.
 
-**Status:** the USGS, US import and Federal Register ingests work, and the supply chain graph is built from them and a [list of 23 companies](docs/companies.md). The agent is not built yet.
+**Status:** the USGS, US import and Federal Register ingests work, and the supply chain graph is built from them and a [list of 23 companies](docs/companies.md). The [analyst agent](docs/agent.md) is built and tested with a scripted stand-in for the model. It has
+not answered with a real model yet.
 
 **Main finding so far:** China makes 99% of raw gallium and Taiwan ships about two thirds of US gallium arsenide wafer imports. See the [ranked chokepoints](docs/chokepoints.md).
 
@@ -42,12 +43,29 @@ The [company list](docs/companies.md) is written by hand and needs no download:
 uv run gallium-watch ingest-companies
 ```
 
+So are the [background facts](config/notes/gallium.yaml), such as the dates of China's export bans:
+
+```sh
+uv run gallium-watch ingest-notes
+```
+
 Then build the graph. This writes an interactive page, `docs/graph.html`, and the tables in
 [docs/chokepoints.md](docs/chokepoints.md):
 
 ```sh
 uv run gallium-watch build-graph
 ```
+
+## Ask the agent
+
+This needs a paid [Claude API key](https://platform.claude.com/settings/keys):
+
+```sh
+export ANTHROPIC_API_KEY=your-key
+uv run gallium-watch ask "What happens to US GaN supply if China halts gallium exports?"
+```
+
+Every claim in the answer links to its source. [How it works, and what it cannot check](docs/agent.md).
 
 ## Notebook
 
@@ -64,13 +82,16 @@ Its last cell fails if newer data no longer matches the numbers in the text.
 | Path | Contents |
 | --- | --- |
 | `config/minerals/` | One YAML file per mineral: data source ids, trade codes and search terms |
+| `config/notes/` | Background facts, one source each: export bans, uses, published impact estimates |
 | `config/companies/` | One hand-picked company list per mineral, with a source for every claim |
 | `src/gallium_watch/ingest/` | One module per data source |
 | `src/gallium_watch/graph/` | Builds the graph, measures chokepoints and writes the page |
+| `src/gallium_watch/agent/` | The lookups, the citation check and the question loop |
 | `src/gallium_watch/sql/` | Database migrations and the country list |
 | `notebooks/` | Analysis, saved with its results |
 | `docs/companies.md` | The companies in plain words, how they were chosen, and the gaps |
 | `docs/chokepoints.md`, `docs/graph.html` | Ranked chokepoints, and the interactive graph |
+| `docs/agent.md` | How the agent answers, and the limits of its citation check |
 | `docs/schema.md` | Tables, rules and known traps in the data |
 | `data/` | Raw downloads and the database (not committed) |
 

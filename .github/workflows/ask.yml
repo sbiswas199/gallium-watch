@@ -1,0 +1,54 @@
+# Ask the agent a question from the Actions tab. Needs two repository secrets: ANTHROPIC_API_KEY and
+# CENSUS_API_KEY. Only people with write access can start it. The answer shows on the run's page.
+name: Ask the agent
+
+on:
+  workflow_dispatch:
+    inputs:
+      question:
+        description: Question
+        required: true
+        default: What happens to US GaN supply if China halts gallium exports?
+      model:
+        description: Claude model
+        required: true
+        default: claude-sonnet-5-6
+
+permissions:
+  contents: read
+
+jobs:
+  ask:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --locked --no-dev
+      - id: week
+        run: echo "week=$(date -u +%G-%V)" >> "$GITHUB_OUTPUT"
+      # Downloads are kept for a week, or until the code or the config changes.
+      - id: data
+        uses: actions/cache@v4
+        with:
+          path: data
+          key: data-${{ steps.week.outputs.week }}-${{ hashFiles('config/**', 'src/**') }}
+      - if: steps.data.outputs.cache-hit != 'true'
+        env:
+          CENSUS_API_KEY: ${{ secrets.CENSUS_API_KEY }}
+        run: |
+          for step in ingest-usgs ingest-trade ingest-federal-register ingest-companies ingest-notes build-graph; do
+            uv run --no-dev gallium-watch "$step"
+          done
+      # The question goes in through the environment, so it cannot run as a command.
+      - env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          QUESTION: ${{ inputs.question }}
+          MODEL: ${{ inputs.model }}
+        run: |
+          uv run --no-dev gallium-watch ask "$QUESTION" --model "$MODEL" --out answer/answer
+          cat answer/answer.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: answer
+          path: answer
