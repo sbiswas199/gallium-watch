@@ -51,7 +51,8 @@ class Company(_Strict):
     id: str = Field(pattern=r"^[a-z][a-z0-9_]*$")
     name: str
     country: str
-    operates_in: list[str] = Field(min_length=1)
+    operates_in: list[str]
+    """Empty when the source does not say where the gallium work happens."""
     stages: list[Stage] = Field(min_length=1)
     status: Literal["active", "planned"]
     role: str

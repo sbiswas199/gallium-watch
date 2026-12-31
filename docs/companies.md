@@ -1,6 +1,6 @@
 # The gallium companies
 
-Twenty companies, picked by hand for how much they matter to US supply. The list is worldwide,
+Twenty-two companies, picked by hand for how much they matter to US supply. The list is worldwide,
 because the US makes no raw gallium. The data is in
 [`config/companies/gallium.yaml`](../config/companies/gallium.yaml), which has the source and quote
 for every line here.
@@ -26,6 +26,7 @@ for every line here.
 | Primary | [Alcoa](https://www.sec.gov/Archives/edgar/data/1675149/000119312526437885/aa-20260930.htm): Building a gallium plant at its Wagerup alumina refinery in Western Australia. The US, Japanese and Australian governments are partners in the project. | Australia | Planned | 0.9 |
 | Primary | [Atlantic Alumina (Atalco)](https://www.businesswire.com/news/home/20260828275709/en/Atlantic-Alumina-Expands-Partnership-with-United-States-Government-Reaching-%24800-Million-in-Total-Funding-to-Advance-U.S.-Critical-Mineral-Independence): Louisiana alumina refinery testing a pilot plant to recover gallium. Would be the first US raw gallium since 1987, up to 50 tonnes a year. | US | Planned | 0.9 |
 | Primary | [Rio Tinto](https://www.riotinto.com/en/news/releases/2026/rio-tinto-advances-gallium-metal-rd-project-in-partnership-with-the-government-of-canada): Building a small demonstration plant at its Quebec alumina refinery, due in 2027. Its development partner is a US gallium refiner, Indium Corporation. | Canada | Planned | 0.9 |
+| Primary | [Korea Zinc](https://www.nist.gov/node/1920011): Zinc smelter adding gallium recovery in South Korea from 2028 and in Tennessee from 2029. Would make gallium on US soil with US government funding. The Korean plant aims for 15.5 tonnes a year. No official figure was found for Tennessee. | South Korea, US | Planned | 0.9 |
 | Refining | [Indium Corporation](https://pubs.usgs.gov/myb/vol1/2022/myb1-2022-gallium.pdf): Purifies imported raw gallium and recycles factory scrap in New York State. USGS reports only one US gallium refiner, in New York, and this is the only one it names. | US | Active | 0.9 |
 | Refining | [Neo Performance Materials](https://www.neomaterials.com/wp-content/uploads/2026/03/NPM-AIF-2026.pdf): Recycles and purifies gallium in Peterborough, Ontario. Canada is the largest source of US gallium metal imports but makes no raw gallium, so this plant probably explains much of that trade. | Canada | Active | 0.9 |
 | Refining, wafer | [AXT](https://www.sec.gov/Archives/edgar/data/1051627/000143774926008612/axti20251231_10k.htm): California company that purifies gallium and makes gallium arsenide wafers in China. American by address, Chinese by factory. Its 2025 annual report says no permits to ship gallium arsenide wafers to US customers had been approved. | China | Active | 0.9 |
@@ -38,6 +39,7 @@ for every line here.
 | Device | [Navitas Semiconductor](https://www.sec.gov/Archives/edgar/data/1821769/000182176926000007/nvts-20251231.htm): Designs gallium nitride power chips and has other companies make them. A clear test case for US GaN supply, moving production from Taiwan to Vermont. | US, Taiwan | Active | 0.9 |
 | Device | [MACOM](https://ir.macom.com/static-files/bd2be4e4-354e-4778-b8b5-779368b7f39d): Makes gallium arsenide and gallium nitride radio chips in Massachusetts and North Carolina. US-owned factories, including a government-accredited Trusted Foundry. | US | Active | 0.9 |
 | Device | [Skyworks (includes Qorvo)](https://www.sec.gov/Archives/edgar/data/4127/000000412726000055/swks-20261002.htm): Makes the gallium arsenide radio chips in phones. Merged with Qorvo on October 5, 2026. Two US chipmakers that use gallium arsenide are now one company. | US | Active | 0.9 |
+| Device | [Lumentum](https://www.lumentum.com/en/optical-communications/products/source-lasers-ics-and-photodiodes/vcsels): Makes gallium arsenide lasers used in 3D sensing, such as car lidar. Covers lasers and sensors, which the radio and power chip makers here do not. Much of its other laser business uses indium phosphide, not gallium arsenide. | Not stated | Active | 0.7 |
 | Device | [RTX (Raytheon)](https://semiconductor-today.com/news_items/2026/jun/raytheon-040626.shtml): Makes its own gallium nitride radar chips in Andover, Massachusetts. Puts gallium directly into US Navy radar. | US | Active | 0.7 |
 
 "Planned" means no commercial gallium yet. "Confidence" rates the source, not the company.
@@ -49,6 +51,7 @@ for every line here.
 | TSMC | [supplies gallium nitride chips to](https://www.sec.gov/Archives/edgar/data/1821769/000182176926000007/nvts-20251231.htm) | Navitas Semiconductor | 0.9 | Ends July 2027. |
 | GlobalFoundries | [supplies gallium nitride chips to](https://gf.com/news-and-events/news/navitas-delivers-latest-gen-5-ganfast-manufactured-in-the-u-s-through-globalfoundries-partnership-to-accelerate-ai-infrastructure/) | Navitas Semiconductor | 0.9 | The release announced first shipments for September 2026. Navitas's 2025 annual report also names Powerchip in Taiwan as a future source. |
 | IQE | [supplies wafers with grown chip layers (epiwafers) to](https://www.lse.co.uk/rns/iqe-plc-fy-2025-financial-results-aeizgcsx4kcggp1.html) | MACOM | 0.7 | Neither company says which materials are covered, so gallium is an inference. |
+| IQE | [supplies wafers with grown chip layers (epiwafers) to](https://semiconductor-today.com/news_items/2025/dec/iqe-lumentum-081225.shtml) | Lumentum | 0.7 | The announcement does not name the wafer material. Gallium arsenide is inferred, because Lumentum says it makes these lasers from it. |
 | IQE | [supplies wafers with grown chip layers (epiwafers) to](https://ir.qorvo.com/news-releases/news-release-details/rf-micro-devicesr-outsource-manufacturing-wafer-starting) | Skyworks (includes Qorvo) | 0.5 | Signed by RF Micro Devices, which became Qorvo and is now part of Skyworks. No recent source found shows it still runs. |
 | IQE | [supplies gallium nitride on silicon epiwafers to](https://semiconductor-today.com/news_items/2021/oct/iqe-gf-211021.shtml) | GlobalFoundries | 0.5 | GlobalFoundries has since licensed TSMC's process, so this may have lapsed. |
 | WIN Semiconductors | [supplies contract-made chips to](https://ir.macom.com/node/8586/pdf) | MACOM | 0.5 | A 2011 supplier award. MACOM's 2026 annual report does not name its outside factories. |
@@ -87,10 +90,8 @@ on exact words.
 
 - [Zhuhai Fangyuan, East Hope, Beijing JiYa and other Chinese producers](https://pubs.usgs.gov/myb/vol1/2022/myb1-2022-gallium.pdf): Real producers, but more names from one country add little to the US picture.
 - [Metlen (Greece)](https://persportaal.anp.nl/artikel/CSN-290726044/metlen-signs-landmark-gallium-supply-agreement): Planned. Agreed to sell about 25% of future output to a US technology company it does not name. First to add if the buyer is named.
-- [Korea Zinc](https://www.koreazinc.co.kr/en/korea-zinc-partners-with-the-u-s-department-of-war-and-u-s-department-of-commerce-to-build-a-state-of-the-art-critical-minerals-smelter-in-the-united-states-with-6-6-billion-of-capital-expenditures/): Gallium is one of 13 products planned at its Tennessee smelter, which opens in 2029.
 - [Metallium](https://www.prnewswire.com/news-releases/metallium-announces-off-take-agreement-with-indium-corporation-for-critical--precious-metals-including-gallium-and-germanium-302729571.html): Has a 10-year deal to sell recycled gallium to Indium Corporation, but gives no gallium tonnage.
 - [Quapaw plant, Oklahoma](https://semiconductor-today.com/news_items/2025/jan/neo-020125.shtml): Buys gallium from Neo under a seven-year agreement. Small, and sold for US$1.5 million.
-- [Lumentum](https://semiconductor-today.com/news_items/2025/dec/iqe-lumentum-081225.shtml): Buys epiwafers from IQE, but mostly for lasers and sensing rather than radio or power chips.
 - [Nouryon](https://nouryon.com/fr-ca/product/tmga-ssg-trimethylgallium-cas-1445-79-0): Sells trimethylgallium, the chemical that carries gallium into gallium nitride. No supplier or buyer found.
 
 ## Changing the list

@@ -2,7 +2,7 @@
 
 Open-source monitor for the gallium supply chain: public data pipeline, supply chain graph, and an analyst agent that cites every claim.
 
-**Status:** the USGS, US import and Federal Register ingests work, and a [list of 20 companies](docs/companies.md) is ready for the graph. The graph and the agent are not built yet.
+**Status:** the USGS, US import and Federal Register ingests work, and a [list of 22 companies](docs/companies.md) is ready for the graph. The graph and the agent are not built yet.
 
 **Start here:** [Who produces gallium, and who buys it?](notebooks/who-produces-and-buys-gallium.ipynb) shows the
 database with real rows and the first findings. GitHub displays it with the results, so there is nothing to run.

@@ -15,7 +15,7 @@ CREATE TABLE company (
 );
 COMMENT ON TABLE company IS 'Hand-picked companies. docs/companies.md explains the choices.';
 COMMENT ON COLUMN company.iso3 IS 'Country of the head office, which can differ from operates_in.';
-COMMENT ON COLUMN company.operates_in IS 'Countries where the gallium work happens. Use this, not iso3, for supply risk.';
+COMMENT ON COLUMN company.operates_in IS 'Countries where the gallium work happens. Use this, not iso3, for supply risk. Empty when the source does not say.';
 COMMENT ON COLUMN company.stages IS 'primary, refining, wafer, epitaxy, device: the steps from raw metal to chip.';
 COMMENT ON COLUMN company.confidence IS 'How well the cited source supports the role, not how important the company is.';
 

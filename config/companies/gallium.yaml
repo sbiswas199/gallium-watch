@@ -46,6 +46,20 @@ sources:
     title: Atlantic Alumina Expands Partnership with United States Government
     url: https://www.businesswire.com/news/home/20260828275709/en/Atlantic-Alumina-Expands-Partnership-with-United-States-Government-Reaching-%24800-Million-in-Total-Funding-to-Advance-U.S.-Critical-Mineral-Independence
     published: 2026-08-28
+  korea-zinc-nist-2026:
+    publisher: National Institute of Standards and Technology (CHIPS program)
+    title: Award to Crucible Metals, a subsidiary of Korea Zinc
+    url: https://www.nist.gov/node/1920011
+    published: 2026-09-10
+  korea-zinc-tennessee-2025:
+    publisher: Korea Zinc
+    title: Korea Zinc partners with the US government to build a critical minerals smelter
+    url: https://www.koreazinc.co.kr/en/korea-zinc-partners-with-the-u-s-department-of-war-and-u-s-department-of-commerce-to-build-a-state-of-the-art-critical-minerals-smelter-in-the-united-states-with-6-6-billion-of-capital-expenditures/
+  korea-zinc-onsan-2025:
+    publisher: Asia Business Daily
+    title: Korea Zinc to build a gallium recovery process at its Onsan smelter
+    url: https://view.asiae.co.kr/en/article/2025101912133200337
+    published: 2025-10-19
   rio-tinto-2025-05:
     publisher: Rio Tinto
     title: Rio Tinto extracts first gallium with partner Indium Corporation
@@ -81,6 +95,15 @@ sources:
     publisher: IQE plc
     title: FY 2025 Financial Results
     url: https://www.lse.co.uk/rns/iqe-plc-fy-2025-financial-results-aeizgcsx4kcggp1.html
+  iqe-lumentum-2025:
+    publisher: Semiconductor Today
+    title: IQE extends supply agreement with Lumentum
+    url: https://semiconductor-today.com/news_items/2025/dec/iqe-lumentum-081225.shtml
+    published: 2025-12-08
+  lumentum-vcsel:
+    publisher: Lumentum
+    title: VCSEL product page
+    url: https://www.lumentum.com/en/optical-communications/products/source-lasers-ics-and-photodiodes/vcsels
   iqe-gf-2021:
     publisher: Semiconductor Today
     title: IQE and GlobalFoundries collaborate on GaN-on-silicon
@@ -128,7 +151,8 @@ sources:
     url: https://semiconductor-today.com/news_items/2026/jun/raytheon-040626.shtml
     published: 2026-06-04
 
-# country is the head office. operates_in is where the gallium work in the cited source happens.
+# country is the head office. operates_in is where the gallium work in the cited source happens, and
+# is empty when the source does not say.
 companies:
   - id: chalco
     name: Aluminum Corporation of China (Chalco)
@@ -222,6 +246,24 @@ companies:
     evidence:
       - source: rio-tinto-2026-03
         quote: a capacity of up to 4 tonnes of gallium per year
+  - id: korea_zinc
+    name: Korea Zinc
+    country: KOR
+    operates_in: [KOR, USA]
+    stages: [primary]
+    status: planned
+    role: Zinc smelter adding gallium recovery in South Korea from 2028 and in Tennessee from 2029.
+    us_relevance: >-
+      Would make gallium on US soil with US government funding. The Korean plant aims for 15.5 tonnes
+      a year. No official figure was found for Tennessee.
+    confidence: 0.9
+    evidence:
+      - source: korea-zinc-nist-2026
+        quote: "This facility will produce the following critical and strategic minerals: gallium, bismuth, germanium, indium"
+      - source: korea-zinc-tennessee-2025
+        quote: Full-scale construction will start in 2027, with completion planned for 2029
+      - source: korea-zinc-onsan-2025
+        quote: The facility aims to produce 15.5 tons of gallium annually
   - id: indium_corp
     name: Indium Corporation
     country: USA
@@ -380,6 +422,20 @@ companies:
         quote: On October 5, 2026, the Company completed its combination with Qorvo, Inc.
       - source: skyworks-10k-2026
         quote: wafer fabrication facilities in Hillsboro, Oregon and Richardson, Texas
+  - id: lumentum
+    name: Lumentum
+    country: USA
+    operates_in: []
+    stages: [device]
+    status: active
+    role: Makes gallium arsenide lasers used in 3D sensing, such as car lidar.
+    us_relevance: >-
+      Covers lasers and sensors, which the radio and power chip makers here do not. Much of its other
+      laser business uses indium phosphide, not gallium arsenide.
+    confidence: 0.7
+    evidence:
+      - source: lumentum-vcsel
+        quote: Lumentum manufactures gallium arsenide (GaAs) vertical cavity surface-emitting lasers (VCSELs) in our fabrication facilities.
   - id: rtx
     name: RTX (Raytheon)
     country: USA
@@ -429,6 +485,20 @@ links:
     evidence:
       - source: iqe-results-2025
         quote: Concurrently, IQE and MACOM also entered into long-term supply agreements.
+  - from: iqe
+    to: lumentum
+    type: supplies
+    product: wafers with grown chip layers (epiwafers)
+    status: active
+    note: >-
+      The announcement does not name the wafer material. Gallium arsenide is inferred, because
+      Lumentum says it makes these lasers from it.
+    confidence: 0.7
+    evidence:
+      - source: iqe-lumentum-2025
+        quote: the supply of epiwafers supporting advanced sensing technologies
+      - source: lumentum-vcsel
+        quote: Lumentum manufactures gallium arsenide (GaAs) vertical cavity surface-emitting lasers (VCSELs)
   - from: iqe
     to: skyworks
     type: supplies
@@ -507,18 +577,12 @@ left_out:
   - name: Metlen (Greece)
     reason: Planned. Agreed to sell about 25% of future output to a US technology company it does not name. First to add if the buyer is named.
     url: https://persportaal.anp.nl/artikel/CSN-290726044/metlen-signs-landmark-gallium-supply-agreement
-  - name: Korea Zinc
-    reason: Gallium is one of 13 products planned at its Tennessee smelter, which opens in 2029.
-    url: https://www.koreazinc.co.kr/en/korea-zinc-partners-with-the-u-s-department-of-war-and-u-s-department-of-commerce-to-build-a-state-of-the-art-critical-minerals-smelter-in-the-united-states-with-6-6-billion-of-capital-expenditures/
   - name: Metallium
     reason: Has a 10-year deal to sell recycled gallium to Indium Corporation, but gives no gallium tonnage.
     url: https://www.prnewswire.com/news-releases/metallium-announces-off-take-agreement-with-indium-corporation-for-critical--precious-metals-including-gallium-and-germanium-302729571.html
   - name: Quapaw plant, Oklahoma
     reason: Buys gallium from Neo under a seven-year agreement. Small, and sold for US$1.5 million.
     url: https://semiconductor-today.com/news_items/2025/jan/neo-020125.shtml
-  - name: Lumentum
-    reason: Buys epiwafers from IQE, but mostly for lasers and sensing rather than radio or power chips.
-    url: https://semiconductor-today.com/news_items/2025/dec/iqe-lumentum-081225.shtml
   - name: Nouryon
     reason: Sells trimethylgallium, the chemical that carries gallium into gallium nitride. No supplier or buyer found.
     url: https://nouryon.com/fr-ca/product/tmga-ssg-trimethylgallium-cas-1445-79-0
