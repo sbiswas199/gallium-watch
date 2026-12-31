@@ -181,8 +181,13 @@ def remove_companies(graph: "Graph[str]", importer: str) -> list[CompanyRemoval]
 
 
 def _feeds(made: set[str], stage: str) -> bool:
-    """Imported metal can be raw or refined, so makers of either count towards it."""
-    return stage in made or (stage == "refining" and PRIMARY in made)
+    """Whether a maker's product can be inside the customs code that measures a stage.
+
+    Imported metal can be raw or refined. The wafer code covers wafers with grown layers too: US
+    Customs puts goods with a uniform epitaxial layer under heading 3818 (see docs/chokepoints.md).
+    """
+    also = {"refining": PRIMARY, "wafer": "epitaxy"}
+    return stage in made or also.get(stage) in made
 
 
 def uncovered(graph: "Graph[str]", importer: str, *, floor: float = 0.1) -> list[tuple[str, str]]:

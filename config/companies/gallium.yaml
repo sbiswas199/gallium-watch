@@ -104,6 +104,21 @@ sources:
     publisher: Lumentum
     title: VCSEL product page
     url: https://www.lumentum.com/en/optical-communications/products/source-lasers-ics-and-photodiodes/vcsels
+  vpec-call-2025-12:
+    publisher: Fugle Research (notes on the company's investor call, in Chinese)
+    title: VPEC investor call key points, December 11, 2025
+    url: https://blog.fugle.tw/post/earnings-call-2455-2025-12-11
+    published: 2025-12-11
+  vpec-profile-2025:
+    publisher: Fugle Research (in Chinese)
+    title: VPEC company analysis
+    url: https://blog.fugle.tw/post/vpec-analysis
+    published: 2025-09-07
+  vpec-skyworks-2003:
+    publisher: Compound Semiconductor magazine
+    title: VPEC to supply HBT epiwafers to Skyworks
+    url: https://compoundsemiconductor.net/article/82871/VPEC_to_supply_HBT_epiwafers_to_Skyworks
+    published: 2003-04-28
   iqe-gf-2021:
     publisher: Semiconductor Today
     title: IQE and GlobalFoundries collaborate on GaN-on-silicon
@@ -372,6 +387,22 @@ companies:
         quote: the manufacture of GaAs-based epiwafers for the wireless sector
       - source: iqe-results-2025
         quote: manufacturing locations in the UK, US and Taiwan
+  - id: vpec
+    name: Visual Photonics Epitaxy (VPEC)
+    country: TWN
+    operates_in: [TWN]
+    stages: [epitaxy]
+    status: active
+    role: Grows gallium arsenide chip layers on wafers, mostly for the radio chips in phones.
+    us_relevance: >-
+      The likeliest main source of Taiwan's wafer shipments to the US. Ships to US warehouses for
+      Skyworks and the former Qorvo.
+    confidence: 0.7
+    evidence:
+      - source: vpec-profile-2025
+        quote: 主要業務為以有機金屬氣相沉積法（MOCVD）生產砷化鎵（GaAs）和磷化銦（InP）磊晶片
+      - source: vpec-call-2025-12
+        quote: 如 Qorvo、Skyworks，產品直接出貨至其美國寄銷倉。
   - id: tsmc
     name: TSMC
     country: TWN
@@ -827,6 +858,30 @@ links:
     evidence:
       - source: iqe-gf-2021
         quote: has begun a long-term strategic collaboration with GlobalFoundries (GF)
+  - from: vpec
+    to: skyworks
+    type: supplies
+    product: gallium arsenide wafers with grown chip layers (epiwafers)
+    status: active
+    note: >-
+      The call notes name Skyworks and Qorvo separately, before they merged. They say the wafers go
+      straight to the customers' US warehouses. No volume is given.
+    confidence: 0.7
+    evidence:
+      - source: vpec-call-2025-12
+        quote: 如 Qorvo、Skyworks，產品直接出貨至其美國寄銷倉。
+      - source: vpec-skyworks-2003
+        quote: has been selected to supply Skyworks Solutions with GaAs HBT semiconductor wafers.
+  - from: vpec
+    to: win_semi
+    type: supplies
+    product: gallium arsenide wafers with grown chip layers (epiwafers)
+    status: active
+    note: Stays in Taiwan, so it is not part of US wafer imports.
+    confidence: 0.7
+    evidence:
+      - source: vpec-call-2025-12
+        quote: 如穩懋、宏捷科，為公司的直接客戶。
   - from: win_semi
     to: macom
     type: supplies
@@ -877,6 +932,15 @@ links:
 
 # Looked at and left off, so the choice can be argued with. Not loaded into the database.
 left_out:
+  - name: Advanced Wireless Semiconductor (AWSC), Taiwan
+    reason: A chip factory that buys wafers from VPEC. It sells chips, not wafers, so it does not explain US wafer imports.
+    url: https://blog.fugle.tw/post/earnings-call-2455-2025-12-11
+  - name: IntelliEPI (IET-KY)
+    reason: Listed in Taiwan, but its wafer plant is in Richardson, Texas.
+    url: https://www.taipeitimes.com/News/biz/archives/2026/08/28/2003863247
+  - name: LandMark Optoelectronics, Taiwan
+    reason: Works in indium phosphide, not gallium arsenide, according to the source.
+    url: https://technews.tw/2026/03/17/taiwan-epi-wafers-and-optical-communication/
   - name: Zhuhai Fangyuan, East Hope, Beijing JiYa and other Chinese producers
     reason: Real producers, but more names from one country add little to the US picture.
     url: https://pubs.usgs.gov/myb/vol1/2022/myb1-2022-gallium.pdf
