@@ -12,6 +12,7 @@ import httpx
 
 from gallium_watch import db
 from gallium_watch.config import MineralConfig, load_mineral
+from gallium_watch.graph import build, export
 from gallium_watch.ingest import census, companies, federal_register, usgs
 
 
@@ -31,6 +32,10 @@ def _parser() -> argparse.ArgumentParser:
     commands.add_parser(
         "ingest-companies", help="load the hand-picked companies and the links between them"
     )
+    graph = commands.add_parser(
+        "build-graph", help="build the supply chain graph, its page and its chokepoint tables"
+    )
+    graph.add_argument("--docs-dir", type=Path, default=Path("docs"))
     return parser
 
 
@@ -79,6 +84,19 @@ def _ingest_companies(
     )
 
 
+def _build_graph(con: duckdb.DuckDBPyConnection, mineral: MineralConfig, docs_dir: Path) -> None:
+    build.build(con, mineral)
+    graph = build.load(con, mineral.id)
+    data = export.payload(con, graph, mineral)
+    page, tables = docs_dir / "graph.html", docs_dir / "chokepoints.md"
+    export.write_page(data, page)
+    export.write_tables(export.tables(data), tables)
+    print(
+        f"Built {graph.number_of_nodes()} nodes and {graph.number_of_edges()} edges. "
+        f"Wrote {page} and {tables}"
+    )
+
+
 def main(argv: Sequence[str] | None = None) -> None:
     logging.basicConfig(level=logging.WARNING, format="%(levelname)s: %(message)s")
     args = _parser().parse_args(argv)
@@ -97,6 +115,9 @@ def main(argv: Sequence[str] | None = None) -> None:
             return
         if args.command == "ingest-companies":
             _ingest_companies(con, mineral, args.config, args.data_dir)
+            return
+        if args.command == "build-graph":
+            _build_graph(con, mineral, args.docs_dir)
             return
         release = mineral.usgs.release(args.edition)
         if args.file:

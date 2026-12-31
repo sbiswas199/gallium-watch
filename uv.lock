@@ -618,6 +618,8 @@ source = { editable = "." }
 dependencies = [
     { name = "duckdb" },
     { name = "httpx" },
+    { name = "networkx", version = "3.6.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
+    { name = "networkx", version = "3.7", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
     { name = "pydantic" },
     { name = "pyyaml" },
 ]
@@ -627,6 +629,7 @@ dev = [
     { name = "mypy" },
     { name = "pytest" },
     { name = "ruff" },
+    { name = "types-networkx" },
     { name = "types-pyyaml" },
 ]
 notebook = [
@@ -640,6 +643,7 @@ notebook = [
 requires-dist = [
     { name = "duckdb", specifier = ">=1.4" },
     { name = "httpx", specifier = ">=0.28" },
+    { name = "networkx", specifier = ">=3.6.1" },
     { name = "pydantic", specifier = ">=2.10" },
     { name = "pyyaml", specifier = ">=6.0" },
 ]
@@ -649,6 +653,7 @@ dev = [
     { name = "mypy", specifier = ">=1.14" },
     { name = "pytest", specifier = ">=8.3" },
     { name = "ruff", specifier = ">=0.9" },
+    { name = "types-networkx", specifier = ">=3.7.0.20261230" },
     { name = "types-pyyaml", specifier = ">=6.0" },
 ]
 notebook = [
@@ -1463,6 +1468,43 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/32/2c/70e3b6bb2189cfd260280b7e1042bd622949a258663f95e887fada4ac1e6/nest_asyncio2-1.7.4.tar.gz", hash = "sha256:995b1409d926ec55e0876ea39a69bffdd8852cf1db3652c177e8c8ffdbcaf3cc", size = 16891, upload-time = "2026-10-07T22:31:50.507Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/09/ed/559d2915dce85794bc0c36064043da170da50cd98746dcbddd85d5932017/nest_asyncio2-1.7.4-py3-none-any.whl", hash = "sha256:86e77b52c3d1496b294af3c944b44213b9b82a12a5ee590c0acc4ca4692ef6c7", size = 8543, upload-time = "2026-10-07T22:31:49.245Z" },
+]
+
+[[package]]
+name = "networkx"
+version = "3.6.1"
+source = { registry = "https://pypi.org/simple" }
+resolution-markers = [
+    "python_full_version >= '3.11.5' and python_full_version < '3.12' and sys_platform == 'win32'",
+    "python_full_version < '3.11.5' and sys_platform == 'win32'",
+    "python_full_version >= '3.11.5' and python_full_version < '3.12' and sys_platform == 'emscripten'",
+    "python_full_version < '3.11.5' and sys_platform == 'emscripten'",
+    "python_full_version >= '3.11.5' and python_full_version < '3.12' and sys_platform != 'emscripten' and sys_platform != 'win32'",
+    "python_full_version < '3.11.5' and sys_platform != 'emscripten' and sys_platform != 'win32'",
+]
+sdist = { url = "https://files.pythonhosted.org/packages/6a/51/63fe664f3908c97be9d2e4f1158eb633317598cfa6e1fc14af5383f17512/networkx-3.6.1.tar.gz", hash = "sha256:26b7c357accc0c8cde558ad486283728b65b6a95d85ee1cd66bafab4c8168509", size = 2517025, upload-time = "2025-12-08T17:02:39.908Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/9e/c9/b2622292ea83fbb4ec318f5b9ab867d0a28ab43c5717bb85b0a5f6b3b0a4/networkx-3.6.1-py3-none-any.whl", hash = "sha256:d47fbf302e7d9cbbb9e2555a0d267983d2aa476bac30e90dfbe5669bd57f3762", size = 2068504, upload-time = "2025-12-08T17:02:38.159Z" },
+]
+
+[[package]]
+name = "networkx"
+version = "3.7"
+source = { registry = "https://pypi.org/simple" }
+resolution-markers = [
+    "python_full_version >= '3.15' and sys_platform == 'win32'",
+    "python_full_version >= '3.15' and sys_platform == 'emscripten'",
+    "python_full_version >= '3.15' and sys_platform != 'emscripten' and sys_platform != 'win32'",
+    "python_full_version == '3.14.*' and sys_platform == 'win32'",
+    "python_full_version == '3.14.*' and sys_platform == 'emscripten'",
+    "python_full_version == '3.14.*' and sys_platform != 'emscripten' and sys_platform != 'win32'",
+    "python_full_version >= '3.12' and python_full_version < '3.14' and sys_platform == 'win32'",
+    "python_full_version >= '3.12' and python_full_version < '3.14' and sys_platform == 'emscripten'",
+    "python_full_version >= '3.12' and python_full_version < '3.14' and sys_platform != 'emscripten' and sys_platform != 'win32'",
+]
+sdist = { url = "https://files.pythonhosted.org/packages/dc/76/3af777226b63a5e64a6b36b1ec5855c14e2b94a37096d4760e595fc43511/networkx-3.7.tar.gz", hash = "sha256:fd77a511bd90f39f3d016351345b52cf5319b813bdca01de3f755d3cca62e96a", size = 1866482, upload-time = "2026-09-21T16:45:16.974Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/7e/cd/fe58041e9011f307c490e3e17dd48cc516448f7c698a3f2d9d9d65d7e6a8/networkx-3.7-py3-none-any.whl", hash = "sha256:e3fd2c13a7814cee3746340d8d7f8598a67f16a58bf47fb7f8793fab6efca1b0", size = 2142205, upload-time = "2026-09-21T16:45:14.609Z" },
 ]
 
 [[package]]
@@ -2749,6 +2791,15 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/40/74/ac74d2ceafd660cbf8a898920f1c23f2175192f5d3eb997c06faf447bb4e/turbohtml-1.19.0-pp312-pypy312_pp81-manylinux_2_28_aarch64.whl", hash = "sha256:2839f0057c37c14f701f0d4aeff69e4bf6bb0912d31d8019af5182ba9ed2ca4d", size = 2793200, upload-time = "2026-12-29T20:19:23.951Z" },
     { url = "https://files.pythonhosted.org/packages/72/1c/ebbf384423408cd5cfa369da9ba4e2354443481a3018af342e1015d9e561/turbohtml-1.19.0-pp312-pypy312_pp81-manylinux_2_28_x86_64.whl", hash = "sha256:4698043b4199e9d6d00e68b6529ffd1fe78f981ba4a9697bf72cf158b92188ad", size = 2885859, upload-time = "2026-12-29T20:19:18.851Z" },
     { url = "https://files.pythonhosted.org/packages/26/02/5836e09c1346d9a8c0478d5dce0e47445d6b78e9bf227b7233d9f39ebcf8/turbohtml-1.19.0-pp312-pypy312_pp81-win_amd64.whl", hash = "sha256:03e34934f19f6735dda2b9cdc46688197d0c444a888682deac8009edea78b668", size = 2292081, upload-time = "2026-12-29T20:19:17.688Z" },
+]
+
+[[package]]
+name = "types-networkx"
+version = "3.7.0.20261230"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/36/0b/f1c98fec16d2ef69e0d9ac75fee8b177db4093b8e91d3579d1bd449f0ee2/types_networkx-3.7.0.20261230.tar.gz", hash = "sha256:d33ff31149146653e4aa51aa9949ef5a8830face3c162bcbdf17fb12ca6a0ed8", size = 79959, upload-time = "2026-12-30T08:45:43.071Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/ff/3f/4929be1dd469297eb4e7bb69bd8b70e436c8ae1bf0a398bd40600e642ea9/types_networkx-3.7.0.20261230-py3-none-any.whl", hash = "sha256:e83302df1e06ce0364e52454b7e6b0aacdf1a05cc54363aebea85b3fb7b028f2", size = 170000, upload-time = "2026-12-30T08:45:42.067Z" },
 ]
 
 [[package]]

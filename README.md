@@ -2,7 +2,9 @@
 
 Open-source monitor for the gallium supply chain: public data pipeline, supply chain graph, and an analyst agent that cites every claim.
 
-**Status:** the USGS, US import and Federal Register ingests work, and a [list of 22 companies](docs/companies.md) is ready for the graph. The graph and the agent are not built yet.
+**Status:** the USGS, US import and Federal Register ingests work, and the supply chain graph is built from them and a [list of 22 companies](docs/companies.md). The agent is not built yet.
+
+**Main finding so far:** China makes 99% of raw gallium and Taiwan ships about two thirds of US gallium arsenide wafer imports. See the [ranked chokepoints](docs/chokepoints.md).
 
 **Start here:** [Who produces gallium, and who buys it?](notebooks/who-produces-and-buys-gallium.ipynb) shows the
 database with real rows and the first findings. GitHub displays it with the results, so there is nothing to run.
@@ -40,6 +42,13 @@ The [company list](docs/companies.md) is written by hand and needs no download:
 uv run gallium-watch ingest-companies
 ```
 
+Then build the graph. This writes an interactive page, `docs/graph.html`, and the tables in
+[docs/chokepoints.md](docs/chokepoints.md):
+
+```sh
+uv run gallium-watch build-graph
+```
+
 ## Notebook
 
 After the three ingests above, this rebuilds the notebook with your data:
@@ -57,9 +66,11 @@ Its last cell fails if newer data no longer matches the numbers in the text.
 | `config/minerals/` | One YAML file per mineral: data source ids, trade codes and search terms |
 | `config/companies/` | One hand-picked company list per mineral, with a source for every claim |
 | `src/gallium_watch/ingest/` | One module per data source |
+| `src/gallium_watch/graph/` | Builds the graph, measures chokepoints and writes the page |
 | `src/gallium_watch/sql/` | Database migrations and the country list |
 | `notebooks/` | Analysis, saved with its results |
 | `docs/companies.md` | The companies in plain words, how they were chosen, and the gaps |
+| `docs/chokepoints.md`, `docs/graph.html` | Ranked chokepoints, and the interactive graph |
 | `docs/schema.md` | Tables, rules and known traps in the data |
 | `data/` | Raw downloads and the database (not committed) |
 

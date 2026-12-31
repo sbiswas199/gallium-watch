@@ -56,6 +56,21 @@ class TradeCode(_Strict):
     """False when the code also covers other materials."""
 
 
+class ImportMeasure(_Strict):
+    """How to measure one step of the chain from US imports."""
+
+    stage: Literal["primary", "refining", "wafer", "epitaxy", "device"]
+    code: str
+    measure: Literal["quantity_kg", "value_usd"]
+    """Weight for metal. Value for wafers, whose gross weight is mostly not the mineral."""
+    label: str
+
+
+class GraphConfig(_Strict):
+    imports: list[ImportMeasure] = Field(min_length=1)
+    """The first one is the metal itself."""
+
+
 class MineralConfig(_Strict):
     id: str = Field(pattern=r"^[a-z][a-z0-9_]*$")
     name: str
@@ -64,6 +79,7 @@ class MineralConfig(_Strict):
     census: CensusConfig
     federal_register: FederalRegisterConfig
     trade_codes: list[TradeCode]
+    graph: GraphConfig
 
     @property
     def us_import_codes(self) -> list[TradeCode]:

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gallium supply chain map</title>
+<meta name="claude:search" content="Interactive map of the gallium supply chain, from raw metal to chips. Countries are rows, production steps are columns, and companies sit where they work. Pick a country or company to see what breaks if it disappears, with a source for every link. Dark blue page with a ranked chokepoint table. Also called a supply chain graph or network.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0a2540;--deep:#071b30;--cell:#103353;--line:#2b5273;--ink:#fff;--soft:#b9cfe2;--sky:#8fd3ff;--pink:#ff5c8a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,3.5vw,48px) max(3vw,16px)}.in{max-width:1400px;margin:auto}
+.deep{background:var(--deep)}
+h1{font-weight:300;font-size:clamp(32px,4.6vw,52px);line-height:1.08;margin:0 0 12px;max-width:32ch;text-wrap:balance}
+h2{font-weight:400;font-size:26px;line-height:1.15;margin:0 0 8px}h3{font-size:16px;margin:18px 0 4px}
+p{margin:0 0 10px;max-width:70ch}.soft{color:var(--soft)}small{font-size:13px}
+a{color:var(--sky)}button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.scroll{overflow-x:auto}
+.main{display:grid;gap:24px}@media(min-width:1180px){.main{grid-template-columns:minmax(0,1fr) 340px}#panel{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}}
+#map{position:relative;min-width:860px;display:grid;grid-template-columns:104px 1fr 1.15fr 1.15fr 1fr 1.4fr;column-gap:26px}
+#map svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.head{padding:0 0 10px;font-size:13px;line-height:1.35;color:var(--soft)}.head b{display:block;color:var(--ink);font-size:15px}
+.meter{height:10px;background:var(--sky);display:flex;margin:6px 0 4px}.meter i{background:var(--pink)}.meter i+i{background:repeating-linear-gradient(135deg,var(--pink) 0 3px,var(--deep) 3px 6px)}
+.meter.none{background:none;border:1px dashed var(--line)}
+.row{display:contents}.row>*{border-top:1px solid var(--line);padding:8px 0}
+.place{border-width:1px 0 0;background:none;text-align:left;font-weight:600;line-height:1.2;min-height:44px}
+button.place:hover{color:var(--sky)}
+.cell{position:relative;z-index:2;font-size:13px;display:flex;flex-direction:column;gap:5px;align-items:flex-start;justify-content:center}
+.bar{width:100%;color:var(--soft)}.bar i{display:block;height:6px;background:var(--sky);min-width:2px;margin-top:2px}
+.chip{background:var(--cell);border:1px solid var(--line);border-radius:4px;padding:4px 8px;text-align:left;line-height:1.25;min-height:30px}
+.chip:hover{border-color:var(--sky)}.chip.planned{border-style:dashed;background:var(--bg);color:var(--soft)}
+.gone .place,.gone .chip,.chip.gone{color:var(--pink);text-decoration:line-through}.gone .bar i{background:var(--pink)}.chip.gone{border-color:var(--pink)}
+.chip.hit{border-color:var(--pink);border-width:2px}
+path{fill:none;stroke:var(--sky);stroke-width:1.5;opacity:.4}path.unconfirmed{stroke-dasharray:4 4}path.on{stroke:var(--pink);stroke-width:2.5;opacity:1}
+#panel{background:var(--deep);padding:18px;font-size:15px;overflow-wrap:anywhere}#panel ul{margin:0;padding-left:18px}#panel li{margin-bottom:6px}
+.big{font-size:44px;font-weight:300;line-height:1}
+table{border-collapse:collapse;width:100%;font-size:15px}th{font-weight:400;color:var(--soft);text-align:left;font-size:13px;vertical-align:bottom}th,td{padding:9px 14px 9px 0;border-top:1px solid var(--line)}thead th{border:0}td b{font-weight:600}
+.pink{color:var(--pink);font-weight:600}
+.cols{display:grid;gap:12px 40px}@media(min-width:800px){.cols{grid-template-columns:repeat(3,minmax(0,1fr))}}
+summary{cursor:pointer;padding:12px 0}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-top:1px solid var(--line)}.stack td{display:grid;grid-template-columns:8.5em 1fr;gap:8px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--soft);font-size:13px}}
+</style>
+</head>
+<body>
+<header class="band"><div class="in"><h1 id="title"></h1>
+<p class="soft">Pick a country or a company to see what breaks if it disappears. Rows are places, columns run from raw metal to chips, and lines are supply links that a public source supports.</p></div></header>
+<main class="band deep" style="padding-top:28px"><div class="in main"><div><div class="scroll" id="scroller"><div id="map"></div></div>
+<p class="soft" style="margin-top:14px"><small>Blue bars show a country's share. Dashed boxes are planned plants that make nothing yet. Dashed lines rest on old sources and may have ended. <span id="hidden"></span></small></p></div>
+<aside id="panel" aria-live="polite" style="background:var(--bg)"></aside></div></main>
+<section class="band"><div class="in"><h2>The chokepoints, ranked</h2><p class="soft">Ranked by the largest share a country holds at any one step. The steps use different units, so compare within a column.</p>
+<div class="scroll"><table class="stack" id="ranked"></table></div></div></section>
+<section class="band deep"><div class="in"><h2>Companies: what is known, and what is not</h2><p class="soft">Few companies say who they buy from. A blank here means unknown risk, not low risk.</p>
+<div class="scroll"><table class="stack" id="firms"></table></div></div></section>
+<section class="band"><div class="in"><h2>How to read the numbers</h2><div class="cols">
+<div><h3>HHI, a concentration score</h3><p>Square each supplier's percentage share and add them up. Ten equal suppliers score 1,000 and a single supplier scores 10,000. US antitrust agencies call anything above 1,800 <a href="https://www.justice.gov/atr/merger-guidelines/applying-merger-guidelines/guideline-1">highly concentrated</a>.</p></div>
+<div><h3>Direct loss and worst case</h3><p>Direct loss is the share a country ships itself. The worst case adds the raw metal other countries would no longer get. It assumes nothing replaces that metal: no scrap, no stocks, no restarted plants. Real losses would be smaller.</p></div>
+<div><h3>What this cannot show</h3><p>Customs records where goods come from, not who made the raw metal. No public source gives volumes for chip layers or chips, or names who sells gallium to a wafer maker.</p></div></div>
+<details><summary>All links and their sources</summary><div class="scroll"><table id="links"></table></div></details></div></section>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+{
+const D=JSON.parse(document.getElementById('data').textContent),$=i=>document.getElementById(i);
+const el=(tag,props={},...kids)=>{const n=document.createElement(tag);for(const[k,v]of Object.entries(props))k in n?n[k]=v:n.setAttribute(k,v);n.append(...kids.filter(x=>x!=null));return n};
+const pct=x=>x===0?'0%':x<.005?'under 1%':x>.995&&x<1?'over 99%':Math.round(100*x)+'%';
+const num=x=>Math.round(x).toLocaleString('en-US');
+const measured=D.stages.filter(s=>s.hhi!=null),country=Object.fromEntries(D.countries.map(c=>[c.id,c])),firm=Object.fromEntries(D.companies.map(c=>[c.id,c]));
+const best=s=>D.countries.reduce((a,b)=>(b.direct[s.id]||0)>(a.direct[s.id]||0)?b:a);
+const level={0.9:'strong source',0.7:'fair source',0.5:'old source'};
+const verb={supplies:'supplies',owns:'owns part of',licenses:'licenses technology to',develops_with:'develops recovery with',exports_to:'exports to',produces:'produces',refines:'refines',makes:'makes',operates_in:'works in',operates:'runs',located_in:'is in',made_into:'is made into'};
+const raw=best(measured[0]),waf=best(measured[measured.length-1]);
+$('title').textContent=`${raw.name} makes ${pct(raw.direct[measured[0].id])} of the world’s raw ${D.mineral.toLowerCase()}, and ${waf.name} ships ${pct(waf.direct[measured[measured.length-1].id])} of US wafer imports`;
+$('hidden').textContent=D.hidden?`${D.hidden} small suppliers are left off.`:'';
+let picked=raw.id;
+const chips={},rows={};
+const src=e=>e.sources.slice(0,2).flatMap((s,i)=>[i?', ':'',el('a',{href:s.url},s.publisher)]);
+
+const stat=(a,b)=>D.edges.find(e=>e.from===a&&e.to===b&&e.type==='supplies').status==='unconfirmed'?' (old source)':'';
+function drawMap(){
+  const map=$('map');map.append(document.createElementNS('http://www.w3.org/2000/svg','svg'),el('div'));
+  for(const s of D.stages){
+    const m=el('div',{className:'meter'+(s.hhi==null?' none':''),id:'m-'+s.id});
+    map.append(el('div',{className:'head'},el('b',{},s.name),s.measure||'No public volumes',m,s.hhi==null?'HHI unknown':`HHI ${num(s.hhi)}${s.hhi>D.high_hhi?', very concentrated':''}`));
+  }
+  const places=[...D.countries];if(D.companies.some(c=>!c.places.length))places.push({id:null,name:'Place not stated',direct:{}});
+  for(const c of places){
+    const row=el('div',{className:'row'});rows[c.id]=row;
+    row.append(c.id&&c.id!==D.importer?el('button',{className:'place',onclick:()=>pick(c.id)},c.name):el('div',{className:'place'},c.name));
+    for(const s of D.stages){
+      const cell=el('div',{className:'cell'}),v=c.direct[s.id];
+      if(v)cell.append(el('div',{className:'bar'},pct(v),el('i',{style:`width:${100*v}%`})));
+      for(const f of D.companies)if(f.stages.includes(s.id)&&(c.id?f.places.includes(c.id):!f.places.length)){
+        const b=el('button',{className:'chip '+f.status,onclick:()=>pick(f.id)},f.name.replace(/ \(.*/,''));
+        (chips[f.id]??=[]).push({b,place:c.id,stage:s.id});cell.append(b);
+      }
+      row.append(cell);
+    }
+    map.append(row);
+  }
+}
+// A company can sit in several cells. Draw its links from its home country, or its first place.
+const spot=(id,last)=>{const all=chips[id]||[],home=all.filter(x=>x.place===firm[id].home),use=home.length?home:all;return(last?use[use.length-1]:use[0])?.b};
+function lines(){
+  const svg=$('map').querySelector('svg'),o=$('map').getBoundingClientRect();svg.replaceChildren();
+  for(const e of D.edges){
+    if(e.type!=='supplies'&&!(e.type==='exports_to'&&e.to!==D.importer))continue;
+    const cellOf=(id,i)=>rows[id]?.children[i+1]?.querySelector('.bar')||rows[id]?.children[i+1];
+    const a=firm[e.from]?spot(e.from,true):cellOf(e.from,0),b=firm[e.to]?spot(e.to):cellOf(e.to,D.stages.findIndex(s=>s.id===e.stage));
+    if(!a||!b)continue;
+    const p=a.getBoundingClientRect(),q=b.getBoundingClientRect(),same=q.left<p.right,x1=p.right-o.left,y1=p.top+p.height/2-o.top,x2=(same?q.right:q.left)-o.left,y2=q.top+q.height/2-o.top,d=same?28:Math.max(24,(x2-x1)/2);
+    const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+    path.setAttribute('d',`M${x1} ${y1}C${x1+d} ${y1} ${same?x2+d:x2-d} ${y2} ${x2} ${y2}`);
+    path.setAttribute('class',e.status+(e.from===picked||e.to===picked?' on':''));svg.append(path);
+  }
+}
+function linkList(id){
+  const seen=D.edges.filter(e=>(e.from===id||e.to===id)&&['supplies','owns','licenses','develops_with'].includes(e.type)||(e.from===id&&e.type==='exports_to'));
+  return el('ul',{},...seen.map(e=>el('li',{},`${D.nodes[e.from]} ${verb[e.type]} ${D.nodes[e.to]}`+(e.share?` (${pct(e.share)}${e.type==='owns'?'':' of its '+(e.stage==='refining'?'gallium':'wafer')+' imports'}, ${e.period||'latest filing'})`:'')+'. ',e.note?e.note+' ':'',el('small',{className:'soft'},`${level[e.confidence]}: `,...src(e)))));
+}
+function pick(id,move=true){
+  picked=id;const c=country[id],f=firm[id],r=D.removals[id],P=$('panel');P.replaceChildren();
+  for(const[k,row]of Object.entries(rows))row.classList.toggle('gone',k===id);
+  for(const[k,list]of Object.entries(chips))for(const x of list){x.b.classList.toggle('gone',k===id);x.b.classList.toggle('hit',!!r?.stranded.includes(k))}
+  for(const s of measured){
+    const v=c?c.direct[s.id]:0,k=c?c.knock_on[s.id]:0;
+    $('m-'+s.id).replaceChildren(el('i',{style:`width:${100*v}%`}),el('i',{style:`width:${100*Math.max(0,k-v)}%`}));
+  }
+  P.append(el('h2',{},`If ${c?c.name:f.name} stopped supplying`));
+  if(c){
+    const top=Math.max(...Object.values(c.direct),0),worst=measured.filter(s=>c.knock_on[s.id]-c.direct[s.id]>.05);
+    for(const s of measured)if(c.direct[s.id])P.append(el('p',{},el('span',{className:top===c.direct[s.id]?'big':''},pct(c.direct[s.id])),` of ${s.measure.replace('World','world')} would go${s.id==='primary'?'':', by '+(s.unit==='kg'?'weight':'value')}.`+(c.other[s.id]!=null&&Math.abs(c.other[s.id]-c.direct[s.id])>.03?` By ${s.unit==='kg'?'value':'weight'} it is ${pct(c.other[s.id])}.`:'')));
+    if(!top)P.append(el('p',{},'It supplies none of the measured steps today.'));
+    if(worst.length)P.append(el('p',{},`Other countries refine and use its raw metal. If nothing replaced that, up to ${pct(Math.max(...worst.map(s=>c.knock_on[s.id])))} of ${worst.map(s=>s.measure).join(' and ')} would be lost (striped bars). That is a worst case for a halt to the whole world, not a ban on the US alone.`));
+    for(const[stage,k]of D.uncovered)if(k===id)P.append(el('p',{},`Gap: no company on our list explains its share of ${measured.find(s=>s.id===stage).measure}.`));
+    const curated=D.edges.filter(e=>e.from===id&&['produces','refines'].includes(e.type));
+    P.append(el('h3',{},'Links and sources'),linkList(id),el('ul',{},...curated.map(e=>el('li',{},`${c.name} ${verb[e.type]} ${e.type==='refines'?'gallium':D.nodes[e.to].toLowerCase()} (${e.period}). `,el('small',{className:'soft'},`${level[e.confidence]}: `,...src(e))))));
+  }else{
+    P.append(el('p',{},f.role+' '+f.relevance));
+    if(f.status==='planned')P.append(el('p',{},'It makes nothing yet, so nothing would be lost today.'));
+    else{
+      P.append(el('p',{},r.stranded.length?`No other supplier was found for ${r.stranded.map(x=>D.nodes[x]+stat(id,x)).join(', ')}.`:r.customers.length?'Its known customers have another known supplier.':'No source names its customers, so the damage is unknown, not zero.'));
+      for(const s of measured)if(r.ceilings[s.id])P.append(el('p',{},`It could supply at most ${pct(r.ceilings[s.id])} of ${s.measure.replace('World','world')} itself, because that is all its ${f.places.length>1?'countries supply':'country supplies'}.`));
+    }
+    if(f.places.length>1&&f.stages.length>1)P.append(el('p',{className:'soft'},'The sources do not say which step happens in which country, so it is shown in all of them.'));
+    const plants=D.edges.filter(e=>e.from===id&&e.type==='operates');
+    if(plants.length)P.append(el('h3',{},'Plants named in sources'),el('ul',{},...plants.map(e=>el('li',{},D.nodes[e.to]+' ',el('small',{className:'soft'},...src(e))))));
+    const l=linkList(id);if(l.children.length)P.append(el('h3',{},'Links and sources'),l);
+    P.append(el('p',{style:'margin-top:12px'},el('small',{className:'soft'},'Company source: ',...src(D.edges.find(e=>e.from===id&&e.type==='makes')))));
+  }
+  lines();
+  if(move&&innerWidth<1180)P.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+}
+function table(id,head,body){
+  $(id).append(el('thead',{},el('tr',{},...head.map(h=>el('th',{},h)))),el('tbody',{},...body.map(r=>el('tr',{},...r.map((x,i)=>el('td',{'data-l':head[i]},el('span',{},...[x].flat())))))));
+}
+const score=c=>Math.max(0,...Object.values(c.direct)),mark=v=>v>=.5?el('span',{className:'pink'},pct(v)):pct(v);
+table('ranked',['Rank','Country',...measured.map(s=>`${s.measure} (${s.name.toLowerCase()})`),'Worst case'],D.countries.filter(c=>score(c)>0).sort((a,b)=>score(b)-score(a)).slice(0,6).map((c,i)=>[String(i+1),el('b',{},c.name),...measured.map(s=>mark(c.direct[s.id])),mark(Math.max(...Object.values(c.knock_on)))]));
+table('firms',['Company','Known customers','No other supplier found for','Most it could supply itself'],Object.entries(D.removals).map(([id,r])=>[el('b',{},D.nodes[id]),r.customers.map(x=>D.nodes[x]+stat(id,x)).join(', ')||'Unknown',r.stranded.map(x=>D.nodes[x]+stat(id,x)).join(', ')||(r.customers.length?'None':'Unknown'),measured.filter(s=>r.ceilings[s.id]).map(s=>`${pct(r.ceilings[s.id])} of ${s.measure.replace('World','world')}`).join('; ')||'Not measured']));
+table('links',['From','Link','To','Period','Confidence','Source'],D.edges.map(e=>[D.nodes[e.from],verb[e.type],D.nodes[e.to]+(e.share?` (${pct(e.share)})`:''),e.period||'',String(e.confidence),src(e)]));
+drawMap();pick(picked,false);
+const ro=new ResizeObserver(lines);ro.observe($('map'));document.fonts?.ready.then(lines);
+}
+</script>
+</body>
+</html>
