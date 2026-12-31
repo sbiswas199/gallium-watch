@@ -1,0 +1,524 @@
+# Hand-picked companies in the gallium supply chain, and the links between them that a public
+# source supports. docs/companies.md explains the choices, the scores and the gaps.
+#
+# Confidence is one of three levels:
+#   0.9  a company's own document or an official one, from 2024 or later, says it directly
+#   0.7  a news report, an undated or older document, or one step of inference
+#   0.5  an old source for something that may have ended since
+mineral: gallium
+reviewed_on: 2026-12-31
+
+# text_checked is true when the quotes were matched against the downloaded document. The other
+# pages were read through a web reader, so open the link before quoting them.
+sources:
+  usgs-yearbook-2022:
+    publisher: U.S. Geological Survey
+    title: "2022 Minerals Yearbook: Gallium (advance release, May 2025)"
+    url: https://pubs.usgs.gov/myb/vol1/2022/myb1-2022-gallium.pdf
+    text_checked: true
+  axt-10k-2025:
+    publisher: AXT, Inc.
+    title: Form 10-K for the year ended December 31, 2025
+    url: https://www.sec.gov/Archives/edgar/data/1051627/000143774926008612/axti20251231_10k.htm
+  axt-10q-2026q3:
+    publisher: AXT, Inc.
+    title: "Form 10-Q for the quarter ended September 30, 2026, raw material companies table"
+    url: https://www.sec.gov/Archives/edgar/data/1051627/000143774926036542/R52.htm
+  vital-germany-2023:
+    publisher: Yahoo Finance
+    title: "Germany's VPMS: producing germanium, gallium since Dec. 2020"
+    url: https://finance.yahoo.com/news/germanys-vpms-producing-germanium-gallium-134332509.html
+    published: 2023-07-06
+  vital-wafers:
+    publisher: Vital Materials
+    title: Gallium arsenide wafer product page
+    url: https://en.vitalchem.com/product/gallium-arsenide-wafer
+  dowa-pcim:
+    publisher: DOWA (exhibitor page, PCIM trade fair)
+    title: High-purity gallium
+    url: https://news.pcim.mesago.com/dowa-hd-europe-gmbh-c-64a6c2139511c/products/67f3bf163aae5/
+  alcoa-10q-2026q3:
+    publisher: Alcoa Corporation
+    title: Form 10-Q for the quarter ended September 30, 2026
+    url: https://www.sec.gov/Archives/edgar/data/1675149/000119312526437885/aa-20260930.htm
+  atalco-2026-08:
+    publisher: Atlantic Alumina (Atalco)
+    title: Atlantic Alumina Expands Partnership with United States Government
+    url: https://www.businesswire.com/news/home/20260828275709/en/Atlantic-Alumina-Expands-Partnership-with-United-States-Government-Reaching-%24800-Million-in-Total-Funding-to-Advance-U.S.-Critical-Mineral-Independence
+    published: 2026-08-28
+  rio-tinto-2025-05:
+    publisher: Rio Tinto
+    title: Rio Tinto extracts first gallium with partner Indium Corporation
+    url: https://www.riotinto.com/en/news/releases/2025/rio-tinto-extracts-first-gallium-from-its-alumina-refining-process-with-partner-indium-corporation
+    published: 2025-05-07
+  rio-tinto-2026-03:
+    publisher: Rio Tinto
+    title: Rio Tinto advances gallium metal R&D project with the Government of Canada
+    url: https://www.riotinto.com/en/news/releases/2026/rio-tinto-advances-gallium-metal-rd-project-in-partnership-with-the-government-of-canada
+    published: 2026-03-02
+  neo-aif-2026:
+    publisher: Neo Performance Materials
+    title: Annual Information Form, March 19, 2026
+    url: https://www.neomaterials.com/wp-content/uploads/2026/03/NPM-AIF-2026.pdf
+    published: 2026-03-19
+  freiberger-site:
+    publisher: Freiberger Compound Materials
+    title: Company home page
+    url: https://freiberger.com/en
+  freiberger-2023:
+    publisher: Devdiscourse
+    title: World's biggest gallium buyer says clients stockpiling
+    url: https://www.devdiscourse.com/article/headlines/2518985-worlds-biggest-gallium-buyer-says-clients-stockpiling
+  sumitomo-sesmi:
+    publisher: Sumitomo Electric Semiconductor Materials
+    title: Company page, Hillsboro, Oregon
+    url: https://global-sei.com/usa/sesmi/
+  iqe-reboot-2026:
+    publisher: Compound Semiconductor magazine
+    title: IQE's revitalising reboot
+    url: https://compoundsemiconductor.net/article/124670/IQEand_s_revitalising_reboot
+  iqe-results-2025:
+    publisher: IQE plc
+    title: FY 2025 Financial Results
+    url: https://www.lse.co.uk/rns/iqe-plc-fy-2025-financial-results-aeizgcsx4kcggp1.html
+  iqe-gf-2021:
+    publisher: Semiconductor Today
+    title: IQE and GlobalFoundries collaborate on GaN-on-silicon
+    url: https://semiconductor-today.com/news_items/2021/oct/iqe-gf-211021.shtml
+    published: 2021-10-21
+  rfmd-iqe-2012:
+    publisher: RF Micro Devices (now part of Skyworks)
+    title: RF Micro Devices to Outsource Manufacturing of Wafer Starting Material
+    url: https://ir.qorvo.com/news-releases/news-release-details/rf-micro-devicesr-outsource-manufacturing-wafer-starting
+    published: 2012-06-05
+  navitas-10k-2025:
+    publisher: Navitas Semiconductor
+    title: Form 10-K for the year ended December 31, 2025
+    url: https://www.sec.gov/Archives/edgar/data/1821769/000182176926000007/nvts-20251231.htm
+  gf-navitas-2026-09:
+    publisher: GlobalFoundries and Navitas
+    title: Navitas Delivers Latest Gen 5 GaNFast Manufactured in the U.S.
+    url: https://gf.com/news-and-events/news/navitas-delivers-latest-gen-5-ganfast-manufactured-in-the-u-s-through-globalfoundries-partnership-to-accelerate-ai-infrastructure/
+    published: 2026-09-01
+  gf-tsmc-2025:
+    publisher: GlobalFoundries
+    title: GlobalFoundries licenses GaN technology from TSMC
+    url: https://investors.gf.com/node/10071/pdf
+  gaas-foundry-2026:
+    publisher: Compound Semiconductor magazine
+    title: A seismic shift in the supply chain
+    url: https://compoundsemiconductor.net/article/126056/A_seismic_shift_in_the_supply_chain
+  macom-win-2011:
+    publisher: M/A-COM Technology Solutions
+    title: Supplier award to WIN Semiconductors
+    url: https://ir.macom.com/node/8586/pdf
+    published: 2011-11-23
+  macom-10k-2026:
+    publisher: MACOM Technology Solutions
+    title: Form 10-K filed November 12, 2026
+    url: https://ir.macom.com/static-files/bd2be4e4-354e-4778-b8b5-779368b7f39d
+    published: 2026-11-12
+  skyworks-10k-2026:
+    publisher: Skyworks Solutions
+    title: Form 10-K for the year ended October 2, 2026
+    url: https://www.sec.gov/Archives/edgar/data/4127/000000412726000055/swks-20261002.htm
+  raytheon-2026-06:
+    publisher: Semiconductor Today
+    title: Raytheon SPY-6 radar production
+    url: https://semiconductor-today.com/news_items/2026/jun/raytheon-040626.shtml
+    published: 2026-06-04
+
+# country is the head office. operates_in is where the gallium work in the cited source happens.
+companies:
+  - id: chalco
+    name: Aluminum Corporation of China (Chalco)
+    country: CHN
+    operates_in: [CHN]
+    stages: [primary]
+    status: active
+    role: State-owned aluminum giant that recovers raw gallium while refining alumina.
+    us_relevance: One of the producers behind China's 99% share of raw gallium.
+    confidence: 0.7
+    evidence:
+      - source: usgs-yearbook-2022
+        quote: major low-grade primary gallium producers included Aluminum Corp. of China Ltd. (Beijing)
+  - id: xiaoyi_xingan
+    name: Xiaoyi Xingan Gallium
+    country: CHN
+    operates_in: [CHN]
+    stages: [primary]
+    status: active
+    role: Major Chinese producer of raw gallium.
+    us_relevance: A US company, AXT, owns a quarter of it.
+    confidence: 0.7
+    evidence:
+      - source: usgs-yearbook-2022
+        quote: Xiaoyi Xingan Gallium Co., Ltd.
+  - id: vital
+    name: Vital Materials
+    country: CHN
+    operates_in: [CHN, DEU]
+    stages: [primary, refining, wafer]
+    status: active
+    role: Chinese group that makes raw gallium, purifies it, and sells gallium arsenide wafers.
+    us_relevance: >-
+      Its German plant makes gallium, and Germany is a top-four source of US imports. No source
+      found says that plant ships to the US.
+    confidence: 0.7
+    evidence:
+      - source: usgs-yearbook-2022
+        quote: Vital Materials Co., Ltd. (Guangzhou, Guangdong Province)
+      - source: vital-germany-2023
+        quote: producing germanium, gallium and its chemicals and compounds since the takeover in December 2020
+      - source: vital-wafers
+        quote: Gallium Arsenide (GaAs) Substrates
+  - id: dowa
+    name: DOWA
+    country: JPN
+    operates_in: [JPN]
+    stages: [primary, refining]
+    status: active
+    role: Recovers gallium from zinc smelting in Akita and purifies it for wafer makers.
+    us_relevance: Japan is the second-largest source of US gallium metal imports.
+    confidence: 0.7
+    evidence:
+      - source: dowa-pcim
+        quote: DOWA also holds the No. 1 share in sales of high-purity gallium in the world market.
+  - id: alcoa
+    name: Alcoa
+    country: USA
+    operates_in: [AUS]
+    stages: [primary]
+    status: planned
+    role: Building a gallium plant at its Wagerup alumina refinery in Western Australia.
+    us_relevance: The US, Japanese and Australian governments are partners in the project.
+    confidence: 0.9
+    evidence:
+      - source: alcoa-10q-2026q3
+        quote: reached a final investment decision for a gallium production plant at the Wagerup refinery in Australia.
+  - id: atalco
+    name: Atlantic Alumina (Atalco)
+    country: USA
+    operates_in: [USA]
+    stages: [primary]
+    status: planned
+    role: Louisiana alumina refinery testing a pilot plant to recover gallium.
+    us_relevance: Would be the first US raw gallium since 1987, up to 50 tonnes a year.
+    confidence: 0.9
+    evidence:
+      - source: atalco-2026-08
+        quote: is now undergoing testing
+      - source: atalco-2026-08
+        quote: produce up to 50 metric tons of gallium per year at the Gramercy facility.
+  - id: rio_tinto
+    name: Rio Tinto
+    country: GBR
+    operates_in: [CAN]
+    stages: [primary]
+    status: planned
+    role: Building a small demonstration plant at its Quebec alumina refinery, due in 2027.
+    us_relevance: Its development partner is a US gallium refiner, Indium Corporation.
+    confidence: 0.9
+    evidence:
+      - source: rio-tinto-2026-03
+        quote: a capacity of up to 4 tonnes of gallium per year
+  - id: indium_corp
+    name: Indium Corporation
+    country: USA
+    operates_in: [USA]
+    stages: [refining]
+    status: active
+    role: Purifies imported raw gallium and recycles factory scrap in New York State.
+    us_relevance: USGS reports only one US gallium refiner, in New York, and this is the only one it names.
+    confidence: 0.9
+    evidence:
+      - source: usgs-yearbook-2022
+        quote: gallium from new scrap at its facilities in Rome and Utica, NY
+  - id: neo
+    name: Neo Performance Materials
+    country: CAN
+    operates_in: [CAN]
+    stages: [refining]
+    status: active
+    role: Recycles and purifies gallium in Peterborough, Ontario.
+    us_relevance: >-
+      Canada is the largest source of US gallium metal imports but makes no raw gallium, so this
+      plant probably explains much of that trade.
+    confidence: 0.9
+    evidence:
+      - source: neo-aif-2026
+        quote: one of the only North American recyclers of gallium
+  - id: axt
+    name: AXT
+    country: USA
+    operates_in: [CHN]
+    stages: [refining, wafer]
+    status: active
+    role: California company that purifies gallium and makes gallium arsenide wafers in China.
+    us_relevance: >-
+      American by address, Chinese by factory. Its 2025 annual report says no permits to ship gallium
+      arsenide wafers to US customers had been approved.
+    confidence: 0.9
+    evidence:
+      - source: axt-10k-2025
+        quote: A second consolidated company converts raw gallium to purified gallium.
+      - source: axt-10k-2025
+        quote: our U.S. gallium arsenide customers are considered "dual use" customers.
+  - id: freiberger
+    name: Freiberger Compound Materials
+    country: DEU
+    operates_in: [DEU]
+    stages: [wafer]
+    status: active
+    role: Makes gallium arsenide wafers in Freiberg, Germany.
+    us_relevance: A main wafer source outside China, but in 2023 it relied on Chinese gallium.
+    confidence: 0.7
+    evidence:
+      - source: freiberger-site
+        quote: top-grade GaAs, InP and GaN wafers
+      - source: freiberger-2023
+        quote: relies almost entirely on Chinese suppliers for its gallium needs
+  - id: sumitomo_electric
+    name: Sumitomo Electric
+    country: JPN
+    operates_in: [JPN, USA]
+    stages: [wafer]
+    status: active
+    role: Makes gallium arsenide and gallium nitride wafers.
+    us_relevance: Has a wafer finishing plant in Hillsboro, Oregon.
+    confidence: 0.7
+    evidence:
+      - source: sumitomo-sesmi
+        quote: final processing and inspection of GaAs (gallium arsenide) substrates
+      - source: usgs-yearbook-2022
+        quote: Sumitomo Electric Industries, Ltd. (Osaka, Osaka Prefecture)
+  - id: iqe
+    name: IQE
+    country: GBR
+    operates_in: [GBR, USA, TWN]
+    stages: [epitaxy]
+    status: active
+    role: Grows the thin gallium layers on wafers that chipmakers then turn into chips.
+    us_relevance: Has US plants, and supplies US chipmakers.
+    confidence: 0.7
+    evidence:
+      - source: iqe-reboot-2026
+        quote: the manufacture of GaAs-based epiwafers for the wireless sector
+      - source: iqe-results-2025
+        quote: manufacturing locations in the UK, US and Taiwan
+  - id: tsmc
+    name: TSMC
+    country: TWN
+    operates_in: [TWN]
+    stages: [device]
+    status: active
+    role: Contract chipmaker for gallium nitride power chips, leaving that business in July 2027.
+    us_relevance: Its exit means US chip designers such as Navitas must move to other factories.
+    confidence: 0.9
+    evidence:
+      - source: navitas-10k-2025
+        quote: On July 1, 2025, TSMC announced its intention to cease GaN production in July 2027.
+  - id: globalfoundries
+    name: GlobalFoundries
+    country: USA
+    operates_in: [USA]
+    stages: [device]
+    status: active
+    role: Contract chipmaker that makes gallium nitride chips in Burlington, Vermont.
+    us_relevance: Licensed TSMC's gallium nitride process and now makes chips in the US for Navitas.
+    confidence: 0.9
+    evidence:
+      - source: gf-navitas-2026-09
+        quote: for production at GF's US based 200mm GaN-on-Si manufacturing facility in Burlington, Vermont.
+  - id: win_semi
+    name: WIN Semiconductors
+    country: TWN
+    operates_in: [TWN]
+    stages: [device]
+    status: active
+    role: The largest contract maker of gallium arsenide chips.
+    us_relevance: Factory for chip designers without their own gallium arsenide plant.
+    confidence: 0.7
+    evidence:
+      - source: gaas-foundry-2026
+        quote: WIN Semiconductors holding a majority of the 2025 GaAs foundry market
+  - id: navitas
+    name: Navitas Semiconductor
+    country: USA
+    operates_in: [USA, TWN]
+    stages: [device]
+    status: active
+    role: Designs gallium nitride power chips and has other companies make them.
+    us_relevance: A clear test case for US GaN supply, moving production from Taiwan to Vermont.
+    confidence: 0.9
+    evidence:
+      - source: navitas-10k-2025
+        quote: For GaN products, our existing wafer fabrication partner is TSMC located in Taiwan.
+  - id: macom
+    name: MACOM
+    country: USA
+    operates_in: [USA]
+    stages: [device]
+    status: active
+    role: Makes gallium arsenide and gallium nitride radio chips in Massachusetts and North Carolina.
+    us_relevance: US-owned factories, including a government-accredited Trusted Foundry.
+    confidence: 0.9
+    evidence:
+      - source: macom-10k-2026
+        quote: We manufacture compound semiconductors including GaAs, GaN and InP.
+  - id: skyworks
+    name: Skyworks (includes Qorvo)
+    country: USA
+    operates_in: [USA]
+    stages: [device]
+    status: active
+    role: Makes the gallium arsenide radio chips in phones. Merged with Qorvo on October 5, 2026.
+    us_relevance: Two US chipmakers that use gallium arsenide are now one company.
+    confidence: 0.9
+    evidence:
+      - source: skyworks-10k-2026
+        quote: On October 5, 2026, the Company completed its combination with Qorvo, Inc.
+      - source: skyworks-10k-2026
+        quote: wafer fabrication facilities in Hillsboro, Oregon and Richardson, Texas
+  - id: rtx
+    name: RTX (Raytheon)
+    country: USA
+    operates_in: [USA]
+    stages: [device]
+    status: active
+    role: Makes its own gallium nitride radar chips in Andover, Massachusetts.
+    us_relevance: Puts gallium directly into US Navy radar.
+    confidence: 0.7
+    evidence:
+      - source: raytheon-2026-06
+        quote: a gallium nitride (GaN) foundry to produce the semiconductors essential for SPY-6
+
+# type says what flows from `from` to `to`. Only "supplies" is a movement of goods.
+links:
+  - from: tsmc
+    to: navitas
+    type: supplies
+    product: gallium nitride chips
+    status: active
+    ends: 2027-07
+    confidence: 0.9
+    evidence:
+      - source: navitas-10k-2025
+        quote: For GaN products, our existing wafer fabrication partner is TSMC located in Taiwan.
+  - from: globalfoundries
+    to: navitas
+    type: supplies
+    product: gallium nitride chips
+    status: active
+    note: >-
+      The release announced first shipments for September 2026. Navitas's 2025 annual report also
+      names Powerchip in Taiwan as a future source.
+    confidence: 0.9
+    evidence:
+      - source: gf-navitas-2026-09
+        quote: will begin in September
+      - source: navitas-10k-2025
+        quote: Our US based GaN fabrication partner is GlobalFoundries.
+  - from: iqe
+    to: macom
+    type: supplies
+    product: wafers with grown chip layers (epiwafers)
+    status: active
+    note: Neither company says which materials are covered, so gallium is an inference.
+    confidence: 0.7
+    evidence:
+      - source: iqe-results-2025
+        quote: Concurrently, IQE and MACOM also entered into long-term supply agreements.
+  - from: iqe
+    to: skyworks
+    type: supplies
+    product: wafers with grown chip layers (epiwafers)
+    status: unconfirmed
+    note: >-
+      Signed by RF Micro Devices, which became Qorvo and is now part of Skyworks. No recent source
+      found shows it still runs.
+    confidence: 0.5
+    evidence:
+      - source: rfmd-iqe-2012
+        quote: IQE will supply RFMD MBE- and MOCVD-based starting material.
+  - from: iqe
+    to: globalfoundries
+    type: supplies
+    product: gallium nitride on silicon epiwafers
+    status: unconfirmed
+    note: GlobalFoundries has since licensed TSMC's process, so this may have lapsed.
+    confidence: 0.5
+    evidence:
+      - source: iqe-gf-2021
+        quote: has begun a long-term strategic collaboration with GlobalFoundries (GF)
+  - from: win_semi
+    to: macom
+    type: supplies
+    product: contract-made chips
+    status: unconfirmed
+    note: A 2011 supplier award. MACOM's 2026 annual report does not name its outside factories.
+    confidence: 0.5
+    evidence:
+      - source: macom-win-2011
+        quote: WIN Semiconductors is one of our most trusted suppliers.
+  - from: axt
+    to: xiaoyi_xingan
+    type: owns
+    share: 0.25
+    status: active
+    note: No source found says whether Xiaoyi sells its gallium to AXT.
+    confidence: 0.9
+    evidence:
+      - source: axt-10q-2026q3
+        quote: 25.00%
+  - from: macom
+    to: iqe
+    type: owns
+    share: 0.12
+    status: active
+    confidence: 0.9
+    evidence:
+      - source: macom-10k-2026
+        quote: approximately 12% of Investee's issued and outstanding ordinary shares
+  - from: tsmc
+    to: globalfoundries
+    type: licenses
+    product: gallium nitride chipmaking process
+    status: active
+    confidence: 0.9
+    evidence:
+      - source: gf-tsmc-2025
+        quote: entered into a technology licensing agreement with TSMC for 650V and 80V Gallium Nitride (GaN) technology.
+  - from: rio_tinto
+    to: indium_corp
+    type: develops_with
+    product: recovery of gallium from alumina refining
+    status: active
+    confidence: 0.9
+    evidence:
+      - source: rio-tinto-2025-05
+        quote: Rio Tinto and its new partner Indium Corporation have successfully extracted the first primary gallium
+
+# Looked at and left off, so the choice can be argued with. Not loaded into the database.
+left_out:
+  - name: Zhuhai Fangyuan, East Hope, Beijing JiYa and other Chinese producers
+    reason: Real producers, but more names from one country add little to the US picture.
+    url: https://pubs.usgs.gov/myb/vol1/2022/myb1-2022-gallium.pdf
+  - name: Metlen (Greece)
+    reason: Planned. Agreed to sell about 25% of future output to a US technology company it does not name. First to add if the buyer is named.
+    url: https://persportaal.anp.nl/artikel/CSN-290726044/metlen-signs-landmark-gallium-supply-agreement
+  - name: Korea Zinc
+    reason: Gallium is one of 13 products planned at its Tennessee smelter, which opens in 2029.
+    url: https://www.koreazinc.co.kr/en/korea-zinc-partners-with-the-u-s-department-of-war-and-u-s-department-of-commerce-to-build-a-state-of-the-art-critical-minerals-smelter-in-the-united-states-with-6-6-billion-of-capital-expenditures/
+  - name: Metallium
+    reason: Has a 10-year deal to sell recycled gallium to Indium Corporation, but gives no gallium tonnage.
+    url: https://www.prnewswire.com/news-releases/metallium-announces-off-take-agreement-with-indium-corporation-for-critical--precious-metals-including-gallium-and-germanium-302729571.html
+  - name: Quapaw plant, Oklahoma
+    reason: Buys gallium from Neo under a seven-year agreement. Small, and sold for US$1.5 million.
+    url: https://semiconductor-today.com/news_items/2025/jan/neo-020125.shtml
+  - name: Lumentum
+    reason: Buys epiwafers from IQE, but mostly for lasers and sensing rather than radio or power chips.
+    url: https://semiconductor-today.com/news_items/2025/dec/iqe-lumentum-081225.shtml
+  - name: Nouryon
+    reason: Sells trimethylgallium, the chemical that carries gallium into gallium nitride. No supplier or buyer found.
+    url: https://nouryon.com/fr-ca/product/tmga-ssg-trimethylgallium-cas-1445-79-0

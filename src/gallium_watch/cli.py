@@ -12,7 +12,7 @@ import httpx
 
 from gallium_watch import db
 from gallium_watch.config import MineralConfig, load_mineral
-from gallium_watch.ingest import census, federal_register, usgs
+from gallium_watch.ingest import census, companies, federal_register, usgs
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -27,6 +27,9 @@ def _parser() -> argparse.ArgumentParser:
     commands.add_parser("ingest-trade", help="load US imports from Census (needs CENSUS_API_KEY)")
     commands.add_parser(
         "ingest-federal-register", help="load US government rules and notices that name the mineral"
+    )
+    commands.add_parser(
+        "ingest-companies", help="load the hand-picked companies and the links between them"
     )
     return parser
 
@@ -65,6 +68,17 @@ def _ingest_federal_register(
     )
 
 
+def _ingest_companies(
+    con: duckdb.DuckDBPyConnection, mineral: MineralConfig, config: Path, data_dir: Path
+) -> None:
+    path = config.parent.parent / "companies" / f"{mineral.id}.yaml"
+    result = companies.ingest(con, company_list=companies.load(path), data_dir=data_dir)
+    print(
+        f"Loaded {result.companies} companies and {result.links} links, "
+        f"citing {result.sources} sources"
+    )
+
+
 def main(argv: Sequence[str] | None = None) -> None:
     logging.basicConfig(level=logging.WARNING, format="%(levelname)s: %(message)s")
     args = _parser().parse_args(argv)
@@ -80,6 +94,9 @@ def main(argv: Sequence[str] | None = None) -> None:
             return
         if args.command == "ingest-federal-register":
             _ingest_federal_register(con, mineral, args.data_dir)
+            return
+        if args.command == "ingest-companies":
+            _ingest_companies(con, mineral, args.config, args.data_dir)
             return
         release = mineral.usgs.release(args.edition)
         if args.file:
