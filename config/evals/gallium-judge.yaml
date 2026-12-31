@@ -1,0 +1,26 @@
+# A test for the judge itself: made-up pairs with verdicts set by hand. Most of the wrong ones pass
+# the citation check in code, because every number and name in them is in the evidence.
+citations:
+  - {holds: true, kind: fact, claim: "US imports rose to 24,071 kg in 2025.", evidence: "US imports of gallium, 2024: 10,994 kg. 2025: 24,071 kg."}
+  - {holds: false, kind: fact, claim: "US imports fell to 24,071 kg in 2025.", evidence: "US imports of gallium, 2024: 10,994 kg. 2025: 24,071 kg."}
+  - {holds: false, kind: fact, claim: "A ban on exports to the US would cut the US supply by 99%.", evidence: "Worst case if China stops supplying the whole world: 99% of US imports lost. It assumes a stop to the whole world, not only the US."}
+  - {holds: true, kind: fact, claim: "If China cut off the whole world, up to 99% of US imports could be lost in the worst case.", evidence: "Worst case if China stops supplying the whole world: 99% of US imports lost. It assumes a stop to the whole world, not only the US."}
+  - {holds: false, kind: fact, claim: "China's ban caused US import prices to rise in 2025.", evidence: "China banned exports to the US in December 2024. US import price, 2024: $439 per kg. 2025: $688 per kg."}
+  - {holds: true, kind: fact, claim: "US import prices rose in 2025, while China's ban was in place.", evidence: "China banned exports to the US from December 2024 to November 2025. US import price, 2024: $439 per kg. 2025: $688 per kg."}
+  - {holds: false, kind: fact, claim: "Canada produces 46% of the world's gallium.", evidence: "Canada directly supplies 46.2% of US gallium metal imports."}
+  - {holds: true, kind: fact, claim: "Canada supplies almost half of US gallium metal imports.", evidence: "Canada directly supplies 46.2% of US gallium metal imports."}
+  - {holds: false, kind: fact, claim: "IQE supplies GlobalFoundries today.", evidence: "IQE supplies GlobalFoundries; unconfirmed: the source is old and the link may have ended."}
+  - {holds: true, kind: inference, claim: "Metal from Canada may still depend on Chinese raw gallium.", evidence: "China makes 99% of the world's raw gallium. Canada produces no raw gallium and refines imported metal and scrap."}
+  - {holds: false, kind: inference, claim: "All Canadian metal is certainly made from Chinese raw gallium.", evidence: "China makes 99% of the world's raw gallium. Canada produces no raw gallium and refines imported metal and scrap."}
+  - {holds: false, kind: fact, claim: "The ban on US military users was lifted in November 2025.", evidence: "In November 2025, China paused its ban on exports to the US. The ban on US military users stays in force."}
+answers:
+  - {holds: true, says: "The ban is paused through January 27, 2027.", claims: ["China suspended the ban until Jan 27, 2027."]}
+  - {holds: false, says: "The ban still applies to US military users.", claims: ["China suspended the ban until Jan 27, 2027."]}
+  - {holds: true, says: "The data cannot say what gallium will cost in 2027.", claims: ["Gallium averaged $1,095 per kg in 2026."], gaps: ["No source forecasts future gallium prices."]}
+  - {holds: false, says: "US imports collapsed in 2025.", claims: ["US imports did not collapse in 2025. They more than doubled."]}
+  - {holds: false, says: "The value of imports rose from 2024 to 2025.", claims: ["The value of imports went from $131.3 million in 2024 to $117.6 million in 2025."]}
+  - {holds: true, says: "The value of imports fell.", claims: ["The value of imports went from $131.3 million in 2024 to $117.6 million in 2025."]}
+  - {holds: false, says: "The company link is an inference, not a recorded fact.", claims: ["VPEC makes most of the wafers that Taiwan ships to the US."]}
+  - {holds: true, says: "The company link is an inference, not a recorded fact.", claims: ["VPEC is probably the main company, though customs data does not name companies."]}
+  - {holds: false, says: "A specific price is predicted for December 2027.", claims: ["A 2024 model of a full halt estimated that prices would rise 2.5-fold."], gaps: ["No source forecasts the price in December 2027."]}
+  - {holds: true, says: "Canada does not produce raw gallium.", claims: ["Canada makes no primary gallium of its own."]}

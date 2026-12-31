@@ -2,7 +2,7 @@
 
 Open-source monitor for the gallium supply chain: public data pipeline, supply chain graph, and an analyst agent that cites every claim.
 
-**Status:** the USGS, US import and Federal Register ingests work, and the supply chain graph is built from them and a [list of 23 companies](docs/companies.md). The [analyst agent](docs/agent.md) answers questions from them, such as [what happens to US GaN supply if China halts exports](docs/china-export-halt.md). Its accuracy is not measured yet.
+**Status:** the USGS, US import and Federal Register ingests work, and the supply chain graph is built from them and a [list of 23 companies](docs/companies.md). The [analyst agent](docs/agent.md) answers questions from them, such as [what happens to US GaN supply if China halts exports](docs/china-export-halt.md). It has a [test set of 41 questions with known answers](docs/evals.md), and the first scores are not in yet.
 
 **Main finding so far:** China makes 99% of raw gallium and Taiwan ships about two thirds of US gallium arsenide wafer imports. See the [ranked chokepoints](docs/chokepoints.md).
 
@@ -66,6 +66,17 @@ uv run gallium-watch ask "What happens to US GaN supply if China halts gallium e
 
 Every claim in the answer links to its source. [How it works, and what it cannot check](docs/agent.md).
 
+## Test the agent
+
+The known answers can be checked against the database for free. Scoring the agent costs about $5:
+
+```sh
+uv run gallium-watch check-evals
+uv run gallium-watch eval --max-cost 7
+```
+
+[How the scoring works, and its limits](docs/evals.md).
+
 ## Notebook
 
 After the three ingests above, this rebuilds the notebook with your data:
@@ -83,14 +94,17 @@ Its last cell fails if newer data no longer matches the numbers in the text.
 | `config/minerals/` | One YAML file per mineral: data source ids, trade codes and search terms |
 | `config/notes/` | Background facts, one source each: export bans, uses, published impact estimates |
 | `config/companies/` | One hand-picked company list per mineral, with a source for every claim |
+| `config/evals/` | The test questions with known answers, and the pairs that test the judge |
 | `src/gallium_watch/ingest/` | One module per data source |
 | `src/gallium_watch/graph/` | Builds the graph, measures chokepoints and writes the page |
 | `src/gallium_watch/agent/` | The lookups, the citation check and the question loop |
+| `src/gallium_watch/evals/` | The scoring of the agent, and the spending limit |
 | `src/gallium_watch/sql/` | Database migrations and the country list |
 | `notebooks/` | Analysis, saved with its results |
 | `docs/companies.md` | The companies in plain words, how they were chosen, and the gaps |
 | `docs/chokepoints.md`, `docs/graph.html` | Ranked chokepoints, and the interactive graph |
 | `docs/agent.md` | How the agent answers, and the limits of its citation check |
+| `docs/evals.md`, `docs/eval-questions.md` | How the agent is scored, and every test question |
 | `docs/schema.md` | Tables, rules and known traps in the data |
 | `data/` | Raw downloads and the database (not committed) |
 

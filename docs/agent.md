@@ -32,7 +32,7 @@ A claim stands only if:
 ## What the check cannot do
 
 - **It does not judge meaning.** "Imports fell to 24,071 kg" passes if the evidence says they rose to
-  24,071 kg. The eval set has to catch this.
+  24,071 kg. The [test set](evals.md) has to catch this.
 - **It reads digits, not words.** "Doubled" and "two thirds" are not checked.
 - **It does not check the gaps list**, except that a gap with a figure in it is removed.
 - **It trusts the store.** A wrong note or a wrong company entry gives a wrong answer with a citation.
