@@ -1,5 +1,5 @@
-# Hand-picked companies in the gallium supply chain, and the links between them that a public
-# source supports. docs/companies.md explains the choices, the scores and the gaps.
+# Hand-picked companies in the gallium supply chain, their plants, and the links between them that a
+# public source supports. docs/companies.md explains the choices, the scores and the gaps.
 #
 # Confidence is one of three levels:
 #   0.9  a company's own document or an official one, from 2024 or later, says it directly
@@ -448,6 +448,268 @@ companies:
     evidence:
       - source: raytheon-2026-06
         quote: a gallium nitride (GaN) foundry to produce the semiconductors essential for SPY-6
+
+# Plants that a cited source names. Companies without one here are placed by operates_in.
+facilities:
+  - id: dowa_iijima
+    company: dowa
+    name: "Iijima smelter, Akita"
+    country: JPN
+    stages: [primary]
+    status: active
+    confidence: 0.7
+    evidence:
+      - source: dowa-pcim
+        quote: "produced from the by-products of the zinc smelting process of AKITA ZINC CO., LTD, Iijima Smelting Plant."
+  - id: alcoa_wagerup
+    company: alcoa
+    name: "Wagerup refinery, Western Australia"
+    country: AUS
+    stages: [primary]
+    status: planned
+    confidence: 0.9
+    evidence:
+      - source: alcoa-10q-2026q3
+        quote: reached a final investment decision for a gallium production plant at the Wagerup refinery in Australia.
+  - id: atalco_gramercy
+    company: atalco
+    name: "Gramercy refinery, Louisiana"
+    country: USA
+    stages: [primary]
+    status: planned
+    confidence: 0.9
+    evidence:
+      - source: atalco-2026-08
+        quote: produce up to 50 metric tons of gallium per year at the Gramercy facility.
+  - id: rio_tinto_jonquiere
+    company: rio_tinto
+    name: "Complexe Jonquière, Quebec"
+    country: CAN
+    stages: [primary]
+    status: planned
+    confidence: 0.9
+    evidence:
+      - source: rio-tinto-2026-03
+        quote: will start construction of a pilot plant at its Complexe Jonquière in Saguenay, Canada
+  - id: korea_zinc_onsan
+    company: korea_zinc
+    name: "Onsan smelter, Ulsan"
+    country: KOR
+    stages: [primary]
+    status: planned
+    confidence: 0.7
+    evidence:
+      - source: korea-zinc-onsan-2025
+        quote: to establish a gallium recovery process at its Onsan smelter in Ulsan
+  - id: korea_zinc_tennessee
+    company: korea_zinc
+    name: Tennessee smelter
+    country: USA
+    stages: [primary]
+    status: planned
+    confidence: 0.9
+    evidence:
+      - source: korea-zinc-nist-2026
+        quote: This funding will support an advanced smelter and critical minerals processing facility in Tennessee.
+  - id: indium_corp_rome
+    company: indium_corp
+    name: "Rome, New York"
+    country: USA
+    stages: [refining]
+    status: active
+    confidence: 0.9
+    evidence:
+      - source: usgs-yearbook-2022
+        quote: "gallium from new scrap at its facilities in Rome and Utica, NY"
+  - id: indium_corp_utica
+    company: indium_corp
+    name: "Utica, New York"
+    country: USA
+    stages: [refining]
+    status: active
+    confidence: 0.9
+    evidence:
+      - source: usgs-yearbook-2022
+        quote: "gallium from new scrap at its facilities in Rome and Utica, NY"
+  - id: neo_peterborough
+    company: neo
+    name: "Peterborough, Ontario"
+    country: CAN
+    stages: [refining]
+    status: active
+    confidence: 0.9
+    evidence:
+      - source: usgs-yearbook-2022
+        quote: "recycling facility in Peterborough, Ontario, Canada"
+  - id: sumitomo_hillsboro
+    company: sumitomo_electric
+    name: "Hillsboro, Oregon"
+    country: USA
+    stages: [wafer]
+    status: active
+    confidence: 0.7
+    evidence:
+      - source: sumitomo-sesmi
+        quote: "SESMI was established in 2000 in Hillsboro, Oregon"
+  - id: gf_burlington
+    company: globalfoundries
+    name: "Burlington, Vermont"
+    country: USA
+    stages: [device]
+    status: active
+    confidence: 0.9
+    evidence:
+      - source: gf-navitas-2026-09
+        quote: for production at GF's US based 200mm GaN-on-Si manufacturing facility in Burlington, Vermont.
+  - id: macom_lowell
+    company: macom
+    name: "Lowell, Massachusetts"
+    country: USA
+    stages: [device]
+    status: active
+    confidence: 0.7
+    evidence:
+      - source: macom-10k-2026
+        quote: We operate semiconductor fabrication facilities at our Lowell, Massachusetts headquarters
+  - id: macom_rtp
+    company: macom
+    name: "Research Triangle Park, North Carolina"
+    country: USA
+    stages: [device]
+    status: active
+    confidence: 0.7
+    evidence:
+      - source: macom-10k-2026
+        quote: "our RTP, North Carolina wafer fabrication facilities"
+  - id: skyworks_hillsboro
+    company: skyworks
+    name: "Hillsboro, Oregon"
+    country: USA
+    stages: [device]
+    status: active
+    confidence: 0.7
+    evidence:
+      - source: skyworks-10k-2026
+        quote: "wafer fabrication facilities in Hillsboro, Oregon and Richardson, Texas"
+  - id: skyworks_richardson
+    company: skyworks
+    name: "Richardson, Texas"
+    country: USA
+    stages: [device]
+    status: active
+    confidence: 0.7
+    evidence:
+      - source: skyworks-10k-2026
+        quote: "wafer fabrication facilities in Hillsboro, Oregon and Richardson, Texas"
+  - id: rtx_andover
+    company: rtx
+    name: "Andover, Massachusetts"
+    country: USA
+    stages: [device]
+    status: active
+    confidence: 0.7
+    evidence:
+      - source: raytheon-2026-06
+        quote: "designed and manufactured at Raytheon's Radar Development Facility in Andover, Massachusetts"
+
+# Which product is made into which. Gallium nitride usually skips the wafer step, because the layer
+# is grown from a gallium chemical on a silicon or silicon carbide wafer.
+steps:
+  - from: primary
+    to: refining
+    confidence: 0.9
+    evidence:
+      - source: usgs-yearbook-2022
+        quote: refined high-grade gallium from low-grade primary material
+  - from: refining
+    to: wafer
+    confidence: 0.9
+    evidence:
+      - source: usgs-yearbook-2022
+        quote: gallium consumed in the United States was contained in GaAs, GaAsP, GaN, and GaP wafers and epiwafers
+  - from: refining
+    to: epitaxy
+    confidence: 0.9
+    evidence:
+      - source: usgs-yearbook-2022
+        quote: triethylgallium used in the epitaxial layering process to fabricate epiwafers
+  - from: wafer
+    to: epitaxy
+    confidence: 0.7
+    evidence:
+      - source: usgs-yearbook-2022
+        quote: grown epitaxially on sapphire, silicon, silicon carbide, or GaN wafers
+  - from: epitaxy
+    to: device
+    confidence: 0.9
+    evidence:
+      - source: usgs-yearbook-2022
+        quote: to fabricate epiwafers in the production of LEDs and ICs
+
+# Country-level facts that the production and trade tables do not hold. Their data is for 2022 or
+# 2023, so none scores above 0.7.
+country_facts:
+  - country: CAN
+    type: refines
+    stage: refining
+    period: "2022"
+    confidence: 0.7
+    evidence:
+      - source: usgs-yearbook-2022
+        quote: Canada, China, Japan, Slovakia, and the United States refined high-grade gallium
+  - country: CHN
+    type: refines
+    stage: refining
+    period: "2022"
+    confidence: 0.7
+    evidence:
+      - source: usgs-yearbook-2022
+        quote: Canada, China, Japan, Slovakia, and the United States refined high-grade gallium
+  - country: JPN
+    type: refines
+    stage: refining
+    period: "2022"
+    confidence: 0.7
+    evidence:
+      - source: usgs-yearbook-2022
+        quote: Canada, China, Japan, Slovakia, and the United States refined high-grade gallium
+  - country: SVK
+    type: refines
+    stage: refining
+    period: "2022"
+    confidence: 0.7
+    evidence:
+      - source: usgs-yearbook-2022
+        quote: Canada, China, Japan, Slovakia, and the United States refined high-grade gallium
+  - country: USA
+    type: refines
+    stage: refining
+    period: "2022"
+    confidence: 0.7
+    evidence:
+      - source: usgs-yearbook-2022
+        quote: Canada, China, Japan, Slovakia, and the United States refined high-grade gallium
+  - country: CHN
+    type: exports_to
+    to_country: JPN
+    stage: refining
+    share: 0.58
+    period: "2022"
+    note: The source does not say whether the metal was raw or already refined.
+    confidence: 0.7
+    evidence:
+      - source: usgs-yearbook-2022
+        quote: that 58% of Japan’s imported gallium came from China
+  - country: CHN
+    type: supplies
+    to_company: freiberger
+    stage: refining
+    period: "2023"
+    note: The report says almost all of its gallium was Chinese. It names no supplier.
+    confidence: 0.7
+    evidence:
+      - source: freiberger-2023
+        quote: relies almost entirely on Chinese suppliers for its gallium needs
 
 # type says what flows from `from` to `to`. Only "supplies" is a movement of goods.
 links:

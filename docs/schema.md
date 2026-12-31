@@ -16,9 +16,32 @@ new numbered file. Column comments are stored in the database: `SELECT * FROM du
 | `regulatory_document` | one US government rule or notice that names the mineral | `ingest-federal-register` |
 | `regulatory_document_current` | view: `regulatory_document` with only the newest version of each | |
 | `company`, `company_link` | a hand-picked company, and a link between two of them | `ingest-companies` |
-| `company_evidence` | one quote behind a company or a link, with its source | `ingest-companies` |
+| `facility` | a plant that a cited source names | `ingest-companies` |
+| `supply_step` | one product being made into the next | `ingest-companies` |
+| `country_fact` | a country-level fact from a document, such as who refines gallium | `ingest-companies` |
+| `company_evidence` | one quote behind any of the five above, with its source | `ingest-companies` |
+| `graph_node`, `graph_edge` | the supply chain graph: a thing, and a link between two things | `build-graph` |
+| `graph_edge_source` | one source behind an edge, with its quote | `build-graph` |
 
-Graph node and edge tables come with the graph itself.
+## The graph
+
+Nodes are countries, companies, facilities and products. An id is the type and the key in the source
+table, such as `country:CHN`. `graph.build.load` reads the tables into NetworkX.
+
+| Edge | From, to | Share means |
+| --- | --- | --- |
+| `produces` | country, raw gallium | share of world production |
+| `exports_to` | country, country | share of the receiving country's imports |
+| `refines` | country, refined gallium | |
+| `supplies` | company or country, company | |
+| `makes` | company or facility, product | |
+| `operates_in`, `operates`, `located_in` | company to country, company to facility, facility to country | |
+| `owns`, `licenses`, `develops_with` | company, company | stake, for `owns` |
+| `made_into` | product, product | |
+
+Every edge has a source URL and a confidence score. Customs figures score 0.9. Production figures
+that USGS marks as estimates score 0.7. A missing edge means no source was found, not that no link
+exists. [chokepoints.md](chokepoints.md) explains the metrics.
 
 ## Rules
 

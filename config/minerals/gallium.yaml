@@ -54,3 +54,9 @@ trade_codes:
     system: HS6
     description: Basket of gallium and other minor metals, unwrought. Not gallium-only.
     exact: false
+
+# Which US imports stand for which step of the supply chain graph.
+graph:
+  imports:
+    - {stage: refining, code: "8112921000", measure: quantity_kg, label: US gallium metal imports}
+    - {stage: wafer, code: "3818000010", measure: value_usd, label: US gallium arsenide wafer imports}

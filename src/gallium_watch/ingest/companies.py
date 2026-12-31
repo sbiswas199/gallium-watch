@@ -1,4 +1,4 @@
-"""Load the hand-picked companies and the links between them.
+"""Load the hand-picked companies, their plants, and the links between them.
 
 The list in config/companies/ is written by hand, so this module checks it instead of fetching it:
 every claim needs a quote and a known source, and every link must join two listed companies.
@@ -7,7 +7,7 @@ Each cited page is stored as a source that holds only the quotes, not the whole 
 
 import hashlib
 import json
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, time
 from pathlib import Path
@@ -84,6 +84,59 @@ class Link(_Strict):
         return self
 
 
+class Facility(_Strict):
+    id: str = Field(pattern=r"^[a-z][a-z0-9_]*$")
+    company: str
+    name: str
+    country: str
+    stages: list[Stage] = Field(min_length=1)
+    status: Literal["active", "planned"]
+    confidence: Confidence
+    evidence: list[Evidence] = Field(min_length=1)
+
+
+class Step(_Strict):
+    """One product being made into the next."""
+
+    from_stage: Stage = Field(alias="from")
+    to_stage: Stage = Field(alias="to")
+    confidence: Confidence
+    evidence: list[Evidence] = Field(min_length=1)
+
+    @property
+    def id(self) -> str:
+        return f"{self.from_stage}-made_into-{self.to_stage}"
+
+
+class CountryFact(_Strict):
+    country: str
+    type: Literal["refines", "exports_to", "supplies"]
+    to_country: str | None = None
+    to_company: str | None = None
+    stage: Stage
+    share: float | None = Field(default=None, gt=0, le=1)
+    period: str
+    note: str | None = None
+    confidence: Confidence
+    evidence: list[Evidence] = Field(min_length=1)
+
+    @property
+    def id(self) -> str:
+        target = self.to_country or self.to_company or self.stage
+        return f"{self.country}-{self.type}-{target}".lower()
+
+    @model_validator(mode="after")
+    def _target_fits_type(self) -> Self:
+        targets = (self.to_country is not None, self.to_company is not None)
+        needed = {"refines": (False, False), "exports_to": (True, False), "supplies": (False, True)}
+        if targets != needed[self.type]:
+            raise ValueError(
+                f"{self.id}: exports_to needs only to_country, supplies needs only to_company, "
+                "and refines needs neither"
+            )
+        return self
+
+
 class LeftOut(_Strict):
     name: str
     reason: str
@@ -96,27 +149,51 @@ class CompanyList(_Strict):
     sources: dict[str, Source]
     companies: list[Company] = Field(min_length=1)
     links: list[Link]
+    facilities: list[Facility] = []
+    steps: list[Step] = []
+    country_facts: list[CountryFact] = []
     left_out: list[LeftOut] = []
 
     def claims(self) -> Iterator[tuple[str, str, Evidence]]:
         """Yield (claim type, claim id, evidence) for every quote in the list."""
-        for company in self.companies:
-            for evidence in company.evidence:
-                yield "company", company.id, evidence
-        for link in self.links:
-            for evidence in link.evidence:
-                yield "link", link.id, evidence
+        groups: dict[str, Sequence[Company | Link | Facility | Step | CountryFact]] = {
+            "company": self.companies,
+            "link": self.links,
+            "facility": self.facilities,
+            "step": self.steps,
+            "country_fact": self.country_facts,
+        }
+        for claim_type, claims in groups.items():
+            for claim in claims:
+                for evidence in claim.evidence:
+                    yield claim_type, claim.id, evidence
 
     @model_validator(mode="after")
     def _references_exist(self) -> Self:
         ids = [company.id for company in self.companies]
-        link_ids = [link.id for link in self.links]
-        for kind, values in (("company", ids), ("link", link_ids)):
+        repeatable = {
+            "company": ids,
+            "link": [link.id for link in self.links],
+            "facility": [facility.id for facility in self.facilities],
+            "step": [step.id for step in self.steps],
+            "country fact": [fact.id for fact in self.country_facts],
+        }
+        for kind, values in repeatable.items():
             if repeated := {value for value in values if values.count(value) > 1}:
                 raise ValueError(f"repeated {kind} ids: {sorted(repeated)}")
         ends = {end for link in self.links for end in (link.from_id, link.to_id)}
         if unknown := ends - set(ids):
             raise ValueError(f"links name companies that are not listed: {sorted(unknown)}")
+        named = {facility.company for facility in self.facilities}
+        named |= {fact.to_company for fact in self.country_facts if fact.to_company}
+        if unknown := named - set(ids):
+            raise ValueError(f"plants or facts name companies not listed: {sorted(unknown)}")
+        for facility in self.facilities:
+            company = next(c for c in self.companies if c.id == facility.company)
+            if facility.country not in company.operates_in:
+                raise ValueError(f"{facility.id}: {facility.country} is not in operates_in")
+            if not set(facility.stages) <= set(company.stages):
+                raise ValueError(f"{facility.id}: stages are not all stages of {company.id}")
         cited = {evidence.source for _, _, evidence in self.claims()}
         if cited != self.sources.keys():
             raise ValueError(
@@ -179,7 +256,10 @@ def ingest(
     with db.transaction(con):
         for document in documents:
             db.record_source(con, document)
-        for table in ("company_evidence", "company_link", "company"):
+        for table in (
+            *("company_evidence", "company_link", "company"),
+            *("facility", "supply_step", "country_fact"),
+        ):
             con.execute(f"DELETE FROM {table} WHERE mineral_id = ?", [mineral])
         con.executemany(
             "INSERT INTO company VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
@@ -200,6 +280,33 @@ def ingest(
                         *(link.share, link.status, link.ends, link.note, link.confidence),
                     )
                     for link in company_list.links
+                ],
+            )
+        if company_list.facilities:
+            con.executemany(
+                "INSERT INTO facility VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                [
+                    (f.id, mineral, f.company, f.name, f.country, f.stages, f.status, f.confidence)
+                    for f in company_list.facilities
+                ],
+            )
+        if company_list.steps:
+            con.executemany(
+                "INSERT INTO supply_step VALUES (?, ?, ?, ?, ?)",
+                [
+                    (s.id, mineral, s.from_stage, s.to_stage, s.confidence)
+                    for s in company_list.steps
+                ],
+            )
+        if company_list.country_facts:
+            con.executemany(
+                "INSERT INTO country_fact VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                [
+                    (
+                        *(f.id, mineral, f.country, f.type, f.to_country, f.to_company),
+                        *(f.stage, f.share, f.period, f.note, f.confidence),
+                    )
+                    for f in company_list.country_facts
                 ],
             )
         con.executemany(

@@ -44,6 +44,12 @@ for every line here.
 
 "Planned" means no commercial gallium yet. "Confidence" rates the source, not the company.
 
+## The plants
+
+The same file lists 16 plants that a cited source names, such as Neo's in Peterborough, Ontario. The
+other companies have plants too, but the sources cited here do not name them, so the graph places
+them by country only.
+
 ## The links
 
 | From | Link | To | Confidence | Watch out for |
