@@ -8,7 +8,7 @@ import httpx
 import pytest
 
 from gallium_watch.config import MineralConfig
-from gallium_watch.ingest import usgs
+from gallium_watch.ingest import sciencebase, usgs
 
 FIXTURE = Path(__file__).parent / "fixtures" / "usgs_mcs2026_excerpt.csv"
 HEADER = [
@@ -172,3 +172,14 @@ def test_fetch_checks_the_published_checksum(mineral: MineralConfig, corrupt: bo
                 usgs.fetch(client, mineral.usgs.release())
         else:
             assert usgs.fetch(client, mineral.usgs.release()) == ("data.csv", content)
+
+
+def test_a_failing_server_is_tried_again(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(sciencebase, "_RETRY_WAITS", (0.0, 0.0))
+    replies = [httpx.Response(502), httpx.Response(200, json={"files": []})]
+    transport = httpx.MockTransport(lambda _: replies.pop(0))
+    with httpx.Client(transport=transport) as client:
+        assert sciencebase.list_files(client, "item") == []
+    down = httpx.MockTransport(lambda _: httpx.Response(502))
+    with httpx.Client(transport=down) as client, pytest.raises(httpx.HTTPStatusError):
+        sciencebase.list_files(client, "item")

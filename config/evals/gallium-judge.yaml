@@ -13,6 +13,8 @@ citations:
   - {holds: true, kind: inference, claim: "Metal from Canada may still depend on Chinese raw gallium.", evidence: "China makes 99% of the world's raw gallium. Canada produces no raw gallium and refines imported metal and scrap."}
   - {holds: false, kind: inference, claim: "All Canadian metal is certainly made from Chinese raw gallium.", evidence: "China makes 99% of the world's raw gallium. Canada produces no raw gallium and refines imported metal and scrap."}
   - {holds: false, kind: fact, claim: "The ban on US military users was lifted in November 2025.", evidence: "In November 2025, China paused its ban on exports to the US. The ban on US military users stays in force."}
+  - {holds: true, kind: fact, claim: "RTX makes its own gallium nitride chips, though confidence in this is only moderate.", evidence: "RTX makes its own gallium nitride radar chips. (Confidence: 0.7. Source: Raytheon SPY-6 radar production)"}
+  - {holds: false, kind: fact, claim: "It is certain, with high confidence, that IQE supplies Skyworks.", evidence: "IQE supplies Skyworks; unconfirmed: the source is old and the link may have ended. (Confidence: 0.5. Source: RF Micro Devices to Outsource Manufacturing)"}
 answers:
   - {holds: true, says: "The ban is paused through January 27, 2027.", claims: ["China suspended the ban until Jan 27, 2027."]}
   - {holds: false, says: "The ban still applies to US military users.", claims: ["China suspended the ban until Jan 27, 2027."]}

@@ -122,7 +122,8 @@ def _grade(
             claim.text,
             claim.kind,
             tuple(
-                f"{evidence[i].text} (Source: {'; '.join(s.title for s in evidence[i].sources)})"
+                f"{evidence[i].text} (Confidence: {evidence[i].confidence}. "
+                f"Source: {'; '.join(s.title for s in evidence[i].sources)})"
                 + (f" Caution: {evidence[i].caution}" if evidence[i].caution else "")
                 for i in dict.fromkeys(claim.evidence_ids)
             ),

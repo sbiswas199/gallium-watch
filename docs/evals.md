@@ -35,7 +35,7 @@ grades itself. Two things keep it honest:
 
 - Where a point needs a figure, code also looks for that figure. The judge cannot wave it through.
 - Before each run, the judge is tested on
-  [22 pairs with verdicts set by hand](../config/evals/gallium-judge.yaml). The run stops if it agrees
+  [24 pairs with verdicts set by hand](../config/evals/gallium-judge.yaml). The run stops if it agrees
   with fewer than 90% of them.
 
 ## Limits

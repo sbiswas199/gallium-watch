@@ -153,6 +153,7 @@ def test_an_unsupported_claim_is_counted_and_shown_with_its_evidence(
     (result,) = evaluate(script("China makes 99%.", verdicts(True, False), verdicts(False)))
     assert result.passed and not result.citations[0].ok
     assert "raw gallium" in result.citations[0].evidence[0]
+    assert "Confidence: 0.7" in result.citations[0].evidence[0]
 
 
 def test_a_broken_judge_is_an_error_and_not_a_wrong_answer(
@@ -197,7 +198,7 @@ def test_another_model_answering_is_refused() -> None:
 
 def test_the_judge_is_measured_against_hand_verdicts() -> None:
     pairs = calibrate.load(CONFIG / "gallium-judge.yaml")
-    assert len(pairs.citations) + len(pairs.answers) == 22
+    assert len(pairs.citations) + len(pairs.answers) == 24
 
     def always_yes(**request: Any) -> Message:
         body = json.loads(request["messages"][0]["content"])
