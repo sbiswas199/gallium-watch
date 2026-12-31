@@ -8,6 +8,7 @@ import hashlib
 import json
 import logging
 import re
+import time
 from collections import defaultdict
 from collections.abc import Mapping
 from dataclasses import astuple, dataclass
@@ -35,6 +36,8 @@ _GET = (
 )
 _COLUMNS = {*_GET, "I_COMMODITY", "time"}
 _ALL_COUNTRIES = "-"
+_RETRY_WAITS = (2.0, 5.0, 15.0)
+"""Seconds between tries. Census often answers 503 for a few seconds, then recovers."""
 # Schedule C country codes. Groupings such as the EU use 0003 or 4XXX.
 _COUNTRY_CODE = re.compile(r"^[1-9]\d{3}$")
 
@@ -85,11 +88,18 @@ def query_url(code: str, year: int) -> str:
 
 def fetch(client: httpx.Client, *, code: str, year: int, api_key: str) -> bytes | None:
     """Return the raw response, or None when Census has no records for that year."""
-    # Errors are raised by hand because httpx puts the full URL, with the key, in its own.
-    try:
-        response = client.get(API_URL, params={**_params(code, year), "key": api_key})
-    except httpx.HTTPError as error:
-        raise RuntimeError(f"Census request failed: {type(error).__name__}") from None
+    params = {**_params(code, year), "key": api_key}
+    for wait in (*_RETRY_WAITS, None):
+        # Errors are raised by hand because httpx puts the full URL, with the key, in its own.
+        try:
+            response = client.get(API_URL, params=params)
+        except httpx.HTTPError as error:
+            if wait is None or not isinstance(error, httpx.TransportError):
+                raise RuntimeError(f"Census request failed: {type(error).__name__}") from None
+        else:
+            if wait is None or response.status_code != 503:
+                break
+        time.sleep(wait)
     if response.status_code == 204:
         return None
     if response.is_redirect:  # Census redirects to an error page when it rejects the key.

@@ -5,49 +5,29 @@ every claim needs a quote and a known source, and every link must join two liste
 Each cited page is stored as a source that holds only the quotes, not the whole page.
 """
 
-import hashlib
-import json
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
-from datetime import UTC, date, datetime, time
+from datetime import date
 from pathlib import Path
-from typing import Annotated, Literal, Self
+from typing import Literal, Self
 
 import duckdb
 import yaml
-from pydantic import AfterValidator, BaseModel, ConfigDict, Field, HttpUrl, model_validator
+from pydantic import Field, HttpUrl, model_validator
 
 from gallium_watch import db
-
-
-def _check_level(value: float) -> float:
-    if value not in (0.5, 0.7, 0.9):
-        raise ValueError("confidence must be 0.5, 0.7 or 0.9")
-    return value
-
+from gallium_watch.ingest import excerpts
+from gallium_watch.ingest.excerpts import Confidence, Source, Strict
 
 Stage = Literal["primary", "refining", "wafer", "epitaxy", "device"]
-Confidence = Annotated[float, AfterValidator(_check_level)]
 
 
-class _Strict(BaseModel):
-    model_config = ConfigDict(extra="forbid", frozen=True)
-
-
-class Source(_Strict):
-    publisher: str
-    title: str
-    url: HttpUrl
-    published: date | None = None
-    text_checked: bool = False
-
-
-class Evidence(_Strict):
+class Evidence(Strict):
     source: str
     quote: str = Field(min_length=1)
 
 
-class Company(_Strict):
+class Company(Strict):
     id: str = Field(pattern=r"^[a-z][a-z0-9_]*$")
     name: str
     country: str
@@ -61,7 +41,7 @@ class Company(_Strict):
     evidence: list[Evidence] = Field(min_length=1)
 
 
-class Link(_Strict):
+class Link(Strict):
     from_id: str = Field(alias="from")
     to_id: str = Field(alias="to")
     type: Literal["supplies", "owns", "licenses", "develops_with"]
@@ -84,7 +64,7 @@ class Link(_Strict):
         return self
 
 
-class Facility(_Strict):
+class Facility(Strict):
     id: str = Field(pattern=r"^[a-z][a-z0-9_]*$")
     company: str
     name: str
@@ -95,7 +75,7 @@ class Facility(_Strict):
     evidence: list[Evidence] = Field(min_length=1)
 
 
-class Step(_Strict):
+class Step(Strict):
     """One product being made into the next."""
 
     from_stage: Stage = Field(alias="from")
@@ -108,7 +88,7 @@ class Step(_Strict):
         return f"{self.from_stage}-made_into-{self.to_stage}"
 
 
-class CountryFact(_Strict):
+class CountryFact(Strict):
     country: str
     type: Literal["refines", "exports_to", "supplies"]
     to_country: str | None = None
@@ -137,22 +117,22 @@ class CountryFact(_Strict):
         return self
 
 
-class LeftOut(_Strict):
+class LeftOut(Strict):
     name: str
     reason: str
     url: HttpUrl
 
 
-class CompanyList(_Strict):
+class CompanyList(Strict):
     mineral: str
     reviewed_on: date
     sources: dict[str, Source]
     companies: list[Company] = Field(min_length=1)
     links: list[Link]
-    facilities: list[Facility] = []
-    steps: list[Step] = []
-    country_facts: list[CountryFact] = []
-    left_out: list[LeftOut] = []
+    facilities: list[Facility] = Field(default=[])
+    steps: list[Step] = Field(default=[])
+    country_facts: list[CountryFact] = Field(default=[])
+    left_out: list[LeftOut] = Field(default=[])
 
     def claims(self) -> Iterator[tuple[str, str, Evidence]]:
         """Yield (claim type, claim id, evidence) for every quote in the list."""
@@ -218,33 +198,18 @@ def _store_sources(
     company_list: CompanyList, data_dir: Path
 ) -> tuple[dict[str, str], list[db.SourceDocument]]:
     """Save the quotes taken from each page, and return its source id by the key in the list."""
-    raw_dir = Path("raw", "companies")
-    (data_dir / raw_dir).mkdir(parents=True, exist_ok=True)
-    retrieved_at = datetime.combine(company_list.reviewed_on, time(), UTC)
-    ids: dict[str, str] = {}
-    documents: list[db.SourceDocument] = []
-    for key, source in company_list.sources.items():
-        quotes = sorted({e.quote for _, _, e in company_list.claims() if e.source == key})
-        record = source.model_dump(mode="json") | {"quotes": quotes}
-        content = (json.dumps(record, indent=1, sort_keys=True) + "\n").encode()
-        sha256 = hashlib.sha256(content).hexdigest()
-        ids[key] = f"company-{key}-{sha256[:12]}"
-        raw_path = raw_dir / f"{key}-{sha256[:12]}.json"
-        (data_dir / raw_path).write_bytes(content)
-        documents.append(
-            db.SourceDocument(
-                source_id=ids[key],
-                source_type="company_excerpt",
-                publisher=source.publisher,
-                title=source.title,
-                url=str(source.url),
-                published_on=source.published,
-                retrieved_at=retrieved_at,
-                sha256=sha256,
-                raw_path=raw_path.as_posix(),
-            )
+    documents = {
+        key: excerpts.store(
+            source,
+            kind="company",
+            key=key,
+            quotes={e.quote for _, _, e in company_list.claims() if e.source == key},
+            reviewed_on=company_list.reviewed_on,
+            data_dir=data_dir,
         )
-    return ids, documents
+        for key, source in company_list.sources.items()
+    }
+    return {key: d.source_id for key, d in documents.items()}, list(documents.values())
 
 
 def ingest(

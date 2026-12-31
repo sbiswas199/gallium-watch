@@ -1,0 +1,211 @@
+# Background facts that no table holds: export controls, what gallium is used for, and published
+# estimates of a cutoff. Hand-picked. Each note is one fact with one source and its exact words.
+#
+# Confidence uses the same three levels as config/companies/gallium.yaml.
+mineral: gallium
+reviewed_on: 2026-12-31
+
+# text_checked is true when the quotes were matched against the downloaded document. The other
+# pages were read through a web reader, so open the link before quoting them.
+sources:
+  usgs-mcs-2026-sheet:
+    publisher: U.S. Geological Survey
+    title: "Mineral Commodity Summaries 2026: Gallium"
+    url: https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-gallium.pdf
+    published: 2026-02-06
+    text_checked: true
+  usgs-yearbook-2022:
+    publisher: U.S. Geological Survey
+    title: "2022 Minerals Yearbook: Gallium (advance release, May 2025)"
+    url: https://pubs.usgs.gov/myb/vol1/2022/myb1-2022-gallium.pdf
+    text_checked: true
+  usgs-ofr-2024-1057:
+    publisher: U.S. Geological Survey
+    title: "Quantifying Potential Effects of China's Gallium and Germanium Export Restrictions on the U.S. Economy (Open-File Report 2024-1057)"
+    url: https://pubs.usgs.gov/of/2024/1057/ofr20241057.pdf
+    text_checked: true
+  cset-announcement-46:
+    publisher: Center for Security and Emerging Technology (translation)
+    title: "China's Ministry of Commerce Announcement No. 46 of 2024, in English"
+    url: https://cset.georgetown.edu/wp-content/uploads/t0604_China_rare_earth_export_ban_EN.pdf
+    published: 2024-12-03
+  spglobal-2026-11:
+    publisher: S&P Global
+    title: China extends pause on US minerals ban to January 2027
+    url: https://www.spglobal.com/energy/en/news-research/latest-news/metals/112426-china-extends-pause-on-us-minerals-ban-to-january-2027
+    published: 2026-11-24
+  chemradar-2026-11:
+    publisher: ChemRadar
+    title: China Extends Suspension of US Export Restrictions on Gallium, Germanium, Antimony to Jan 27, 2027
+    url: https://www.chemradar.com/en/news/detail/g5frxayd7chs
+    published: 2026-11-26
+  techtimes-2026-11:
+    publisher: Tech Times
+    title: China Extends Gallium, Germanium, Antimony Export Ban Pause to January 27; Licenses Still Required
+    url: https://www.techtimes.com/articles/331482/20261125/china-extends-gallium-germanium-antimony-export-ban-pause-january-27-licenses-still-required.htm
+    published: 2026-11-25
+  sourceability-2026-12:
+    publisher: Sourceability
+    title: Gallium trade restrictions tentatively as China ships to the US
+    url: https://sourceability.com/post/gallium-trade-restrictions-tentatively-as-china-ships-to-the-us
+    published: 2026-12-21
+
+notes:
+  - id: controls_2023
+    topic: export_control
+    when: "2023-08"
+    summary: China put export controls on gallium in August 2023.
+    source: usgs-mcs-2026-sheet
+    quote: gallium export controls implemented in August 2023
+    confidence: 0.9
+  - id: ban_2024
+    topic: export_control
+    when: "2024-12"
+    summary: China banned all gallium exports to the United States in December 2024.
+    source: usgs-mcs-2026-sheet
+    quote: ban of all gallium exports to the United States in December 2024
+    confidence: 0.9
+  - id: military_ban
+    topic: export_control
+    when: "2024-12-03"
+    summary: >-
+      The same December 2024 announcement prohibits exports of dual-use items, which include
+      gallium, to US military users or for military uses.
+    source: cset-announcement-46
+    quote: The export of dual-use items to U.S. military users or for military uses is prohibited.
+    confidence: 0.9
+  - id: pause_2025
+    topic: export_control
+    when: "2025-11"
+    summary: China lifted its ban on gallium exports to the United States in November 2025, for 1 year.
+    source: usgs-mcs-2026-sheet
+    quote: In November 2025, China lifted its ban on gallium exports to the United States for 1 year.
+    confidence: 0.9
+  - id: pause_extended
+    topic: export_control
+    when: "2026-11-24"
+    summary: >-
+      On November 24, 2026, China extended the pause in its ban on gallium exports to the US through
+      January 27, 2027. It had been due to end on November 27, 2026.
+    source: spglobal-2026-11
+    quote: China extended its suspension of export restrictions on gallium, germanium and antimony to the US through Jan. 27, 2027
+    confidence: 0.7
+  - id: license_still_needed
+    topic: export_control
+    when: "2026-11-26"
+    summary: During the pause, Chinese exporters still need a license for each gallium export to the US.
+    source: chemradar-2026-11
+    quote: an export license must still be applied for and obtained in accordance with the law before export
+    confidence: 0.7
+  - id: military_ban_stays
+    topic: export_control
+    when: "2026-11-25"
+    summary: The pause does not cover US military users. China's ban on them stays in force.
+    source: techtimes-2026-11
+    quote: China's licensing requirements and its ban on US military users stay in force
+    confidence: 0.7
+  - id: no_direct_shipments
+    topic: market
+    when: "2026-12-21"
+    summary: >-
+      Chinese customs records show no gallium metal shipments to the US since June 2023, according to
+      a distributor's article from December 2026. US customs records the country of origin, so its
+      figures can still show Chinese gallium that arrived through another country.
+    source: sourceability-2026-12
+    quote: Chinese customs records show no gallium metal shipments to the U.S. since June 2023.
+    confidence: 0.5
+  - id: first_shipment_approved
+    topic: market
+    when: "2026-12-21"
+    summary: >-
+      China approved its first gallium shipment to the US since its 2023 export controls, according to
+      an article from December 2026. The article gives no quantity.
+    source: sourceability-2026-12
+    quote: China has approved its first gallium shipment to the U.S. since introducing export controls in 2023.
+    confidence: 0.5
+  - id: gan_uses
+    topic: use
+    summary: >-
+      Gallium nitride (GaN) chips are used in military radar, electronic warfare, military
+      communication and telecommunication infrastructure.
+    source: usgs-ofr-2024-1057
+    quote: >-
+      Gallium nitride (GaN) is used in RF applications for telecommunication infrastructure; handset
+      applications; defense applications (military radar, electronic warfare, and military
+      communication)
+    confidence: 0.7
+  - id: gan_no_substitute
+    topic: use
+    summary: >-
+      In many defense-related applications there is no effective substitute for gallium arsenide
+      (GaAs) or gallium nitride (GaN) chips.
+    source: usgs-mcs-2026-sheet
+    quote: no effective substitutes exist for GaAs and GaN in these applications
+    confidence: 0.9
+  - id: gan_input
+    topic: use
+    summary: >-
+      Chip layers, including gallium nitride (GaN), are grown from gallium metal, trimethylgallium and
+      triethylgallium.
+    source: usgs-yearbook-2022
+    quote: >-
+      Gallium metal, trimethylgallium (TMG), and triethylgallium used in the epitaxial layering
+      process to fabricate epiwafers in the production of LEDs and ICs
+    confidence: 0.7
+  - id: all_imported
+    topic: use
+    summary: >-
+      Imports of gallium metal and gallium arsenide (GaAs) wafers, plus US production of GaAs and
+      gallium nitride (GaN) wafers, account for all US gallium consumption.
+    source: usgs-mcs-2026-sheet
+    quote: >-
+      Imports of gallium metal, GaAs wafers, and domestic production of GaAs and GaN wafers continued
+      to account for all U.S. consumption of gallium.
+    confidence: 0.9
+  - id: no_us_primary
+    topic: use
+    summary: The United States has recovered no primary (raw) gallium since 1987.
+    source: usgs-mcs-2026-sheet
+    quote: No domestic primary (low-purity, unrefined) gallium has been recovered since 1987.
+    confidence: 0.9
+  - id: us_refiner
+    topic: use
+    summary: >-
+      One company in New York recovers and refines high-purity gallium, from imported raw gallium and
+      from new scrap (factory leftovers).
+    source: usgs-mcs-2026-sheet
+    quote: >-
+      One company in New York recovered and refined high-purity gallium from imported primary
+      low-purity gallium metal and new scrap.
+    confidence: 0.9
+  - id: model_world_cutoff_price
+    topic: modeled_impact
+    summary: >-
+      A 2024 USGS model of China halting all net gallium exports to the whole world, using 2022 data,
+      estimated that gallium prices outside China would rise more than 2.5-fold and that the gallium
+      available outside China would fall by about 39.5 percent.
+    source: usgs-ofr-2024-1057
+    quote: >-
+      would cause gallium prices in the rest of the world to increase by more than 2.5-fold, while the
+      quantity of gallium available to the rest of the world would decrease by about 39.5 percent
+    confidence: 0.7
+  - id: model_world_cutoff_gdp
+    topic: modeled_impact
+    summary: >-
+      The same USGS model of a complete halt to China's net gallium exports to the world estimated a
+      US GDP loss of $3.1 billion, with a range of $1.7 billion to $8.2 billion.
+    source: usgs-ofr-2024-1057
+    quote: >-
+      could cause the U.S. GDP to decrease by $3.1 billion (with lower and upper estimates of $1.7
+      billion to $8.2 billion)
+    confidence: 0.7
+  - id: model_value_vs_cost
+    topic: modeled_impact
+    summary: >-
+      USGS found that the lost output of devices containing gallium matters more to US GDP than the
+      higher gallium price, because the devices are worth far more than the gallium in them.
+    source: usgs-ofr-2024-1057
+    quote: >-
+      the value of gallium- and germanium-containing devices (in other words, the value of the output of
+      the industries) is notably greater than the cost of gallium and germanium raw materials
+    confidence: 0.7

@@ -152,6 +152,15 @@ def fetch_with(reply: httpx.Response) -> bytes | None:
         return census.fetch(client, code=CODE, year=2024, api_key="secret")
 
 
+def test_fetch_retries_a_busy_server(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(census, "_RETRY_WAITS", (0.0, 0.0))
+    replies = [httpx.Response(503, text="busy"), httpx.Response(204)]
+    with httpx.Client(transport=httpx.MockTransport(lambda _: replies.pop(0))) as client:
+        assert census.fetch(client, code=CODE, year=2024, api_key="secret") is None
+    with pytest.raises(RuntimeError, match="HTTP 503"):
+        fetch_with(httpx.Response(503, text="busy"))
+
+
 def test_fetch_treats_no_content_as_no_records() -> None:
     assert fetch_with(httpx.Response(204)) is None
 
