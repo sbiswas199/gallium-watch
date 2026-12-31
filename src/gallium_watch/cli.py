@@ -131,6 +131,7 @@ def _ask(
     except analyst.AgentError as error:
         raise SystemExit(str(error)) from None
     print(analyst.to_markdown(answer))
+    print("Usage:", ", ".join(f"{name} {n:,}" for name, n in vars(answer.usage).items()))
     if out:
         out.parent.mkdir(parents=True, exist_ok=True)
         out.with_suffix(".md").write_text(analyst.to_markdown(answer), encoding="utf-8")

@@ -46,7 +46,10 @@ Rounding is fine. For any other figure, call calculate first.
 Traps:
 - A cutoff aimed at the US and a halt to all exports are different events. Say \
 which one a figure is about.
-- Trade data shows the country goods came from, not who made the raw metal.
+- Trade data shows the country goods came from, not who made the raw metal. If a country's direct \
+share is small but the worst case is large, explain why.
+- Before you call an event mild or severe, look at price as well as quantity, and report both. Do \
+not say the event caused a change unless the evidence does.
 - A missing company link means that no public source was found, not that no link exists.
 
 US import codes:

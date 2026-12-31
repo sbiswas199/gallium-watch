@@ -2,8 +2,7 @@
 
 Open-source monitor for the gallium supply chain: public data pipeline, supply chain graph, and an analyst agent that cites every claim.
 
-**Status:** the USGS, US import and Federal Register ingests work, and the supply chain graph is built from them and a [list of 23 companies](docs/companies.md). The [analyst agent](docs/agent.md) is built and tested with a scripted stand-in for the model. It has
-not answered with a real model yet.
+**Status:** the USGS, US import and Federal Register ingests work, and the supply chain graph is built from them and a [list of 23 companies](docs/companies.md). The [analyst agent](docs/agent.md) answers questions from them with a real model. Its accuracy is not measured yet.
 
 **Main finding so far:** China makes 99% of raw gallium and Taiwan ships about two thirds of US gallium arsenide wafer imports. See the [ranked chokepoints](docs/chokepoints.md).
 
