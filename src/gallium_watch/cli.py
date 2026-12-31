@@ -3,7 +3,8 @@
 import argparse
 import logging
 import os
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
+from contextlib import contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -20,6 +21,7 @@ from gallium_watch.evals import commands as eval_commands
 from gallium_watch.evals import judge
 from gallium_watch.graph import build, export
 from gallium_watch.ingest import census, companies, federal_register, notes, usgs
+from gallium_watch.monitor import brief, log, run
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -43,6 +45,18 @@ def _parser() -> argparse.ArgumentParser:
         "build-graph", help="build the supply chain graph, its page and its chokepoint tables"
     )
     graph.add_argument("--docs-dir", type=Path, default=Path("docs"))
+    monitor = commands.add_parser(
+        "monitor", help="find new supply events and add them to the log (needs a Claude API key)"
+    )
+    events = commands.add_parser("ingest-events", help="load the event log that is in the repo")
+    weekly = commands.add_parser(
+        "brief", help="write the weekly disruption brief (needs a Claude API key)"
+    )
+    for command in (monitor, events, weekly):
+        command.add_argument("--events-dir", type=Path, default=Path("events"))
+    for command in (monitor, weekly):
+        command.add_argument("--model", default=analyst.MODEL)
+    weekly.add_argument("--briefs-dir", type=Path, default=Path("briefs"))
     question = commands.add_parser(
         "ask", help="answer a question from the store, with sources (needs a Claude API key)"
     )
@@ -120,21 +134,11 @@ def _ingest_notes(
     print(f"Loaded {result.notes} background notes, citing {result.sources} sources")
 
 
-def _ask(
-    con: duckdb.DuckDBPyConnection,
-    mineral: MineralConfig,
-    question: str,
-    model: str,
-    out: Path | None,
-) -> None:
-    graph = build.load(con, mineral.id)
-    if not graph:
-        raise SystemExit("The graph is empty. Run the ingests and build-graph first.")
-    client = anthropic.Anthropic()
+@contextmanager
+def _claude_errors() -> Iterator[None]:
+    """Turn what can go wrong with the Claude API into a one-line message."""
     try:
-        context = Context(con, mineral, graph, Ledger(con))
-        today = datetime.now(UTC).date()
-        answer = analyst.ask(client.messages.create, context, question, today=today, model=model)
+        yield
     except anthropic.AuthenticationError:
         raise SystemExit("Claude rejected the API key. Check ANTHROPIC_API_KEY.") from None
     except anthropic.APIError as error:
@@ -147,8 +151,86 @@ def _ask(
         ) from None
     except analyst.AgentError as error:
         raise SystemExit(str(error)) from None
+
+
+def _print_usage(usage: analyst.Usage) -> None:
+    print("Usage:", ", ".join(f"{name} {n:,}" for name, n in vars(usage).items()))
+
+
+def _context(con: duckdb.DuckDBPyConnection, mineral: MineralConfig) -> Context:
+    graph = build.load(con, mineral.id)
+    if not graph:
+        raise SystemExit("The graph is empty. Run the ingests and build-graph first.")
+    return Context(con, mineral, graph, Ledger(con))
+
+
+def _ingest_events(
+    con: duckdb.DuckDBPyConnection, mineral: MineralConfig, events_dir: Path, data_dir: Path
+) -> None:
+    entries = log.read(log.path_for(events_dir, mineral.id))
+    result = log.ingest(con, mineral_id=mineral.id, entries=entries, data_dir=data_dir)
+    print(f"Loaded {result.events} events with {result.reports} reports")
+
+
+def _monitor(
+    con: duckdb.DuckDBPyConnection,
+    mineral: MineralConfig,
+    model: str,
+    events_dir: Path,
+    data_dir: Path,
+) -> None:
+    client = anthropic.Anthropic()
+    with _claude_errors(), httpx.Client(timeout=60) as web:
+        result = run.run(
+            con,
+            web,
+            client.messages.create,
+            mineral=mineral,
+            log_path=log.path_for(events_dir, mineral.id),
+            data_dir=data_dir,
+            now=datetime.now(UTC),
+            model=model,
+        )
+    for entry in result.entries:
+        what = f"{entry.label.kind}, {entry.label.effect}" if entry.label else "same event"
+        print(f"{entry.published} [{what if entry.event else 'not an event'}] {entry.title}")
+    new = sum(entry.label is not None for entry in result.entries)
+    print(f"Read {len(result.entries)} new reports and found {new} new events")
+    _print_usage(result.usage)
+    if result.failures:
+        raise SystemExit("Incomplete run: " + "; ".join(result.failures))
+
+
+def _brief(
+    con: duckdb.DuckDBPyConnection, mineral: MineralConfig, model: str, briefs_dir: Path
+) -> None:
+    context = _context(con, mineral)
+    client = anthropic.Anthropic()
+    with _claude_errors():
+        page = brief.write(
+            client.messages.create, context, today=datetime.now(UTC).date(), model=model
+        )
+    briefs_dir.mkdir(parents=True, exist_ok=True)
+    path = briefs_dir / f"{mineral.id}-{page.end}.md"
+    path.write_text(page.text, encoding="utf-8")
+    print(f"Wrote {path} on {page.events} events")
+    _print_usage(page.usage)
+
+
+def _ask(
+    con: duckdb.DuckDBPyConnection,
+    mineral: MineralConfig,
+    question: str,
+    model: str,
+    out: Path | None,
+) -> None:
+    context = _context(con, mineral)
+    client = anthropic.Anthropic()
+    with _claude_errors():
+        today = datetime.now(UTC).date()
+        answer = analyst.ask(client.messages.create, context, question, today=today, model=model)
     print(analyst.to_markdown(answer))
-    print("Usage:", ", ".join(f"{name} {n:,}" for name, n in vars(answer.usage).items()))
+    _print_usage(answer.usage)
     if out:
         out.parent.mkdir(parents=True, exist_ok=True)
         out.with_suffix(".md").write_text(analyst.to_markdown(answer), encoding="utf-8")
@@ -193,6 +275,16 @@ def main(argv: Sequence[str] | None = None) -> None:
             return
         if args.command == "ingest-notes":
             _ingest_notes(con, mineral, args.config, args.data_dir)
+            return
+        if args.command == "ingest-events":
+            _ingest_events(con, mineral, args.events_dir, args.data_dir)
+            return
+        if args.command == "monitor":
+            _monitor(con, mineral, args.model, args.events_dir, args.data_dir)
+            return
+        if args.command == "brief":
+            _ingest_events(con, mineral, args.events_dir, args.data_dir)
+            _brief(con, mineral, args.model, args.briefs_dir)
             return
         if args.command == "ask":
             _ask(con, mineral, args.question, args.model, args.out)

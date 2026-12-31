@@ -15,6 +15,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from gallium_watch.agent.check import Claim, problems
 from gallium_watch.agent.evidence import Evidence
+from gallium_watch.agent.markdown import link, target
 from gallium_watch.agent.numbers import numbers
 from gallium_watch.agent.tools import TOOLS, Context, ToolError
 from gallium_watch.config import MineralConfig
@@ -241,8 +242,13 @@ def _failed(block: ToolUseBlock, reason: str) -> ToolResultBlockParam:
 
 def to_markdown(answer: Answer) -> str:
     """The answer with numbered links to its sources."""
+    return f"# {answer.question}\n\n{body_markdown(answer)}"
+
+
+def body_markdown(answer: Answer) -> str:
+    """The same without the title, for use inside another page."""
     order: dict[str, int] = {}
-    lines = [f"# {answer.question}", ""]
+    lines: list[str] = []
     if not answer.claims:
         lines += ["The stored data does not support an answer.", ""]
     by_id = {item.id: item for item in answer.evidence}
@@ -250,7 +256,7 @@ def to_markdown(answer: Answer) -> str:
         cited = [by_id[evidence_id] for evidence_id in dict.fromkeys(claim.evidence_ids)]
         sources = dict.fromkeys(source for item in cited for source in item.sources)
         marks = "".join(
-            f"[[{order.setdefault(source.url, len(order) + 1)}]]({source.url})"
+            f"[[{order.setdefault(source.url, len(order) + 1)}]]({target(source.url)})"
             for source in sources
         )
         prefix = "*Inference:* " if claim.kind == "inference" else ""
@@ -261,7 +267,7 @@ def to_markdown(answer: Answer) -> str:
     titles = {s.url: f"{s.publisher}, {s.title}" for item in answer.evidence for s in item.sources}
     if order:
         lines += ["", "## Sources", ""]
-        lines += [f"{number}. [{titles[url]}]({url})" for url, number in order.items()]
+        lines += [f"{number}. {link(titles[url], url)}" for url, number in order.items()]
     lines += [
         "",
         f"Answered on {answer.asked_on} by {answer.model}. Code checked that every number, date "

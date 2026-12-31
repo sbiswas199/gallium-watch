@@ -6,6 +6,7 @@ compares a claim with this text.
 
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
+from datetime import date
 from typing import Any, Literal
 
 import anthropic
@@ -20,11 +21,15 @@ from gallium_watch.agent.numbers import matches, numbers
 from gallium_watch.config import MineralConfig
 from gallium_watch.graph import metrics
 from gallium_watch.graph.build import IMPORTER, PRODUCTS
+from gallium_watch.monitor import log
+from gallium_watch.monitor.log import Kind
 
 Graph = nx.MultiDiGraph
 Stage = Literal["primary", "refining", "wafer", "epitaxy", "device"]
 _IMPORTER_NODE = f"country:{IMPORTER}"
 _MAX_MONTHS = 24
+_MAX_EVENTS = 20
+_MAX_REPORTS = 8
 _WORST_CASE = (
     "This is an upper limit, not a forecast. It assumes the country stops supplying the whole "
     "world, not only the US, and that no scrap, stocks or other producers make up the loss."
@@ -118,6 +123,21 @@ class SearchRegulations(_Input):
 
     query: str | None = Field(description="Words that must all appear, or null for the newest")
     since: str = Field(description="Earliest publication date, as YYYY-MM-DD")
+
+
+class RecentEvents(_Input):
+    """Supply events that the monitor found in the news and the Federal Register, newest first.
+
+    Call this for anything that happened lately. For news only the headline was read. The tool
+    returns at most 20 events. No result means the monitor found none, not that nothing happened.
+    """
+
+    since: str = Field(description="Only events reported on or after this date, as YYYY-MM-DD")
+    kind: Kind | None = Field(description="Only this kind, or null for all")
+    keyword: str | None = Field(
+        description="Only events whose headlines or touched countries, companies or products "
+        "mention this word, or null"
+    )
 
 
 class Calculate(_Input):
@@ -496,6 +516,57 @@ def search_regulations(ctx: Context, args: SearchRegulations) -> list[Finding]:
     return findings
 
 
+def recent_events(ctx: Context, args: RecentEvents) -> list[Finding]:
+    try:
+        since = date.fromisoformat(args.since)
+    except ValueError:
+        raise ToolError("since must be a date written as YYYY-MM-DD") from None
+    labels = log.node_labels(ctx.con, ctx.mineral.id)
+    findings = []
+    for event in log.events(ctx.con, ctx.mineral.id, since=since):
+        if args.kind and event.kind != args.kind:
+            continue
+        official = any(r.origin == "federal_register" for r in event.reports)
+        shown = _reports_to_show(event)
+        reports = " ".join(
+            ("Federal Register, " if r.origin == "federal_register" else "News headline, ")
+            + f'{r.published_on}, {r.publisher}: "{r.title}".'
+            for r in shown
+        )
+        more = len(event.reports) - len(shown)
+        touched = ", ".join(labels.get(node, node) for node in event.nodes)
+        text = (
+            f"{reports}"
+            + (f" Reports not shown: {more}." if more else "")
+            + f" Kind: {event.kind.replace('_', ' ')}. Effect on US supply if it goes ahead: "
+            f"{event.effect}. Touches: {touched or 'not clear'}."
+        )
+        if args.keyword and args.keyword.lower() not in text.lower():
+            continue
+        findings.append(
+            Finding(
+                text,
+                tuple(r.source_id for r in shown),
+                0.9 if official else 0.5,
+                None if official else _HEADLINE_ONLY,
+            )
+        )
+    if not findings:
+        raise ToolError("The monitor logged no such event. Try an earlier date or fewer filters.")
+    return findings[:_MAX_EVENTS]
+
+
+_HEADLINE_ONLY = (
+    "Only headlines were read, and a model judged the kind, effect and what it touches. Say it was "
+    "reported, not that it is confirmed, and add no detail that the headline does not give."
+)
+
+
+def _reports_to_show(event: log.Event) -> list[log.Report]:
+    """The first report and the newest ones. A later headline can change the story."""
+    return list(dict.fromkeys((event.reports[0], *event.reports[1:][-(_MAX_REPORTS - 1) :])))
+
+
 def calculate(ctx: Context, args: Calculate) -> list[Finding]:
     if args.operation == "sum":
         if len(args.values) < 2:
@@ -564,5 +635,6 @@ TOOLS = (
     Tool("companies", Companies, companies),
     Tool("background_notes", BackgroundNotes, background_notes),
     Tool("search_regulations", SearchRegulations, search_regulations),
+    Tool("recent_events", RecentEvents, recent_events),
     Tool("calculate", Calculate, calculate),
 )

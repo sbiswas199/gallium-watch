@@ -77,6 +77,17 @@ uv run gallium-watch eval --max-cost 7
 
 [How the scoring works, and its limits](docs/evals.md).
 
+## Monitor
+
+Every day a GitHub workflow looks for new supply events in the news and the Federal Register, and every
+Monday it writes a [disruption brief](briefs/). To load the events it has found:
+
+```sh
+uv run gallium-watch ingest-events
+```
+
+[How it works, and what it misses](docs/monitor.md).
+
 ## Notebook
 
 After the three ingests above, this rebuilds the notebook with your data:
@@ -99,12 +110,15 @@ Its last cell fails if newer data no longer matches the numbers in the text.
 | `src/gallium_watch/graph/` | Builds the graph, measures chokepoints and writes the page |
 | `src/gallium_watch/agent/` | The lookups, the citation check and the question loop |
 | `src/gallium_watch/evals/` | The scoring of the agent, and the spending limit |
+| `src/gallium_watch/monitor/` | Finds and sorts supply events, and writes the brief |
+| `events/`, `briefs/` | The event log and the weekly briefs, both written by the monitor |
 | `src/gallium_watch/sql/` | Database migrations and the country list |
 | `notebooks/` | Analysis, saved with its results |
 | `docs/companies.md` | The companies in plain words, how they were chosen, and the gaps |
 | `docs/chokepoints.md`, `docs/graph.html` | Ranked chokepoints, and the interactive graph |
 | `docs/agent.md` | How the agent answers, and the limits of its citation check |
 | `docs/evals.md`, `docs/eval-questions.md` | How the agent is scored, and every test question |
+| `docs/monitor.md` | How events are found and sorted, and what is missed |
 | `docs/schema.md` | Tables, rules and known traps in the data |
 | `data/` | Raw downloads and the database (not committed) |
 
@@ -124,3 +138,5 @@ is not endorsed or certified by the Census Bureau.
 
 Rules and notices come from the [Federal Register API](https://www.federalregister.gov/developers/documentation/api/v1).
 Federal Register documents are in the public domain.
+
+Headlines and links come from the [GDELT Project](https://www.gdeltproject.org/).
