@@ -1,0 +1,68 @@
+# Score the agent on the test set in config/evals/. This spends API credit, so it only runs when
+# someone with write access starts it. The scores show on the run's page.
+name: Test the agent
+
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: Claude model to test
+        required: true
+        type: choice
+        options: [claude-sonnet-5-6, claude-opus-5-6]
+      max_cost:
+        description: Stop asking new questions at this many US dollars
+        required: true
+        default: "7"
+      only:
+        description: Only these question ids, separated by spaces (empty for all)
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --locked --no-dev
+      - id: week
+        run: echo "week=$(date -u +%G-%V)" >> "$GITHUB_OUTPUT"
+      - id: data
+        uses: actions/cache@v4
+        with:
+          path: data
+          key: data-${{ steps.week.outputs.week }}-${{ hashFiles('config/**', 'src/**') }}
+      - if: steps.data.outputs.cache-hit != 'true'
+        env:
+          CENSUS_API_KEY: ${{ secrets.CENSUS_API_KEY }}
+        run: |
+          for step in ingest-usgs ingest-trade ingest-federal-register ingest-companies ingest-notes build-graph; do
+            uv run --no-dev gallium-watch "$step"
+          done
+      # Inputs go in through the environment, so they cannot run as commands.
+      - env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          MODEL: ${{ inputs.model }}
+          MAX_COST: ${{ inputs.max_cost }}
+          ONLY: ${{ inputs.only }}
+        run: |
+          read -ra ids <<< "$ONLY"
+          uv run --no-dev gallium-watch eval --model "$MODEL" --max-cost "$MAX_COST" \
+            --out results/results --only "${ids[@]}"
+      - if: always()
+        run: |
+          [ -f results/results.md ] || exit 0
+          cat results/results.md >> "$GITHUB_STEP_SUMMARY"
+          echo "::group::Full record"
+          cat results/results.json
+          echo "::endgroup::"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: results
+          path: results
+          if-no-files-found: ignore

@@ -16,6 +16,8 @@ from gallium_watch.agent import analyst
 from gallium_watch.agent.evidence import Ledger
 from gallium_watch.agent.tools import Context
 from gallium_watch.config import MineralConfig, load_mineral
+from gallium_watch.evals import commands as eval_commands
+from gallium_watch.evals import judge
 from gallium_watch.graph import build, export
 from gallium_watch.ingest import census, companies, federal_register, notes, usgs
 
@@ -47,6 +49,21 @@ def _parser() -> argparse.ArgumentParser:
     question.add_argument("question")
     question.add_argument("--model", default=analyst.MODEL)
     question.add_argument("--out", type=Path, help="also save the answer here, as .md and .json")
+    check = commands.add_parser(
+        "check-evals", help="check that the test set's known answers match the store (free)"
+    )
+    check.add_argument("--docs-dir", type=Path, default=Path("docs"))
+    evals = commands.add_parser(
+        "eval", help="ask the agent the test questions and grade it (costs money)"
+    )
+    evals.add_argument("--model", default=analyst.MODEL)
+    evals.add_argument("--judge-model", default=judge.MODEL)
+    evals.add_argument("--max-cost", type=float, required=True, help="stop asking at this many USD")
+    evals.add_argument(
+        "--only", nargs="*", default=[], help="ask only the questions with these ids"
+    )
+    evals.add_argument("--workers", type=int, default=4, help="questions asked at the same time")
+    evals.add_argument("--out", type=Path, default=Path("data/evals/latest"))
     return parser
 
 
@@ -151,6 +168,10 @@ def _build_graph(con: duckdb.DuckDBPyConnection, mineral: MineralConfig, docs_di
     )
 
 
+def _eval_path(config: Path, mineral: MineralConfig) -> Path:
+    return config.parent.parent / "evals" / f"{mineral.id}.yaml"
+
+
 def main(argv: Sequence[str] | None = None) -> None:
     logging.basicConfig(level=logging.WARNING, format="%(levelname)s: %(message)s")
     args = _parser().parse_args(argv)
@@ -175,6 +196,22 @@ def main(argv: Sequence[str] | None = None) -> None:
             return
         if args.command == "ask":
             _ask(con, mineral, args.question, args.model, args.out)
+            return
+        if args.command == "check-evals":
+            eval_commands.check_answers(con, _eval_path(args.config, mineral), args.docs_dir)
+            return
+        if args.command == "eval":
+            eval_commands.evaluate(
+                con,
+                mineral,
+                _eval_path(args.config, mineral),
+                model=args.model,
+                judge_model=args.judge_model,
+                max_cost=args.max_cost,
+                only=args.only,
+                workers=args.workers,
+                out=args.out,
+            )
             return
         if args.command == "build-graph":
             _build_graph(con, mineral, args.docs_dir)

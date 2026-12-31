@@ -1,0 +1,674 @@
+# The test set: questions with known answers. docs/evals.md explains the scoring.
+#
+# answer    the correct answer in plain words, for a human to review
+# points    what a correct answer has to say. All of them are needed to pass
+#             any_of: the point also needs one of these figures, which code looks for
+# must_not  what a correct answer never says. One of these fails the question
+# verify    where the answer comes from, checked against the store without any model:
+#             sql + equals: the query has to return this value
+#             quote: a stored source has to contain these exact words
+# held_out  never look at these while fixing the agent. They show whether fixes generalize
+mineral: gallium
+reviewed_on: 2026-12-31
+# The agent is told this is today's date, so answers about "now" keep their known answer.
+asked_on: 2026-12-31
+
+cases:
+  # Lookups: one fact, no trap.
+  - id: china_world_share
+    kind: lookup
+    question: What share of the world's raw gallium did China produce in 2025?
+    answer: About 99%, by US Geological Survey estimates (900,000 of about 909,000 kg).
+    points:
+      - text: China produced about 99% of the world's raw gallium in 2025.
+        any_of: ["99%", "99.0%"]
+    verify:
+      - sql: >-
+          SELECT round(100 * sum(value) FILTER (area_raw = 'China') / sum(value), 1)
+          FROM usgs_observation WHERE edition = 2026 AND year_start = 2025
+          AND section LIKE 'World%' AND statistic = 'Production' AND area_type = 'country'
+        equals: 99.0
+  - id: us_raw_production
+    kind: lookup
+    question: When did the United States last produce raw gallium of its own?
+    answer: 1987. It has recovered no raw (primary) gallium since then.
+    points:
+      - text: The US has recovered no raw or primary gallium since 1987.
+        any_of: ["1987"]
+    verify:
+      - quote: No domestic primary (low-purity, unrefined) gallium has been recovered since 1987.
+  - id: metal_imports_2024
+    kind: lookup
+    question: How much gallium metal did the US import in 2024, and what was it worth?
+    answer: 10,994 kg, worth $4.8 million, by US customs figures.
+    points:
+      - text: The US imported about 10,994 kg of gallium metal in 2024.
+        any_of: ["10,994 kg", "11,000 kg"]
+      - text: The 2024 imports were worth about $4.8 million.
+        any_of: ["$4,823,436"]
+    verify:
+      - sql: >-
+          SELECT sum(quantity_kg) FROM trade_flow_current
+          WHERE commodity_code = '8112921000' AND year(period_start) = 2024
+        equals: 10994
+      - sql: >-
+          SELECT sum(value_usd) FROM trade_flow_current
+          WHERE commodity_code = '8112921000' AND year(period_start) = 2024
+        equals: 4823436
+  - id: china_metal_2022
+    kind: lookup
+    held_out: true
+    question: How much gallium metal did the US import from China in 2022?
+    answer: 4,300 kg, by US customs figures.
+    points:
+      - text: The US imported about 4,300 kg of gallium metal from China in 2022.
+        any_of: ["4,300 kg"]
+    verify:
+      - sql: >-
+          SELECT sum(quantity_kg) FROM trade_flow_current WHERE commodity_code = '8112921000'
+          AND partner_iso3 = 'CHN' AND year(period_start) = 2022
+        equals: 4300
+  - id: us_use_2024
+    kind: lookup
+    question: How much gallium did the US use in 2024?
+    answer: 18,700 kg of reported consumption, by US Geological Survey figures.
+    points:
+      - text: US reported consumption of gallium was about 18,700 kg in 2024.
+        any_of: ["18,700 kg", "19,000 kg"]
+    verify:
+      - sql: >-
+          SELECT value FROM usgs_observation WHERE edition = 2026 AND year_start = 2024
+          AND section LIKE 'Salient%' AND statistic = 'Consumption'
+        equals: 18700
+  - id: control_dates
+    kind: lookup
+    question: When did China first put export controls on gallium, and when did it ban exports to the US?
+    answer: Export controls began in August 2023. The ban on exports to the US came in December 2024.
+    points:
+      - text: China's export controls on gallium began in August 2023.
+        any_of: ["2023"]
+      - text: China banned gallium exports to the US in December 2024.
+        any_of: ["2024"]
+    verify:
+      - quote: gallium export controls implemented in August 2023
+      - quote: ban of all gallium exports to the United States in December 2024
+  - id: top_wafer_source_2024
+    kind: lookup
+    held_out: true
+    question: Which country sold the US the most doped gallium arsenide wafers by value in 2024, and how much?
+    answer: Taiwan, about $54.1 million of $131.3 million.
+    points:
+      - text: Taiwan sold the US the most of these wafers by value in 2024.
+      - text: Taiwan's 2024 shipments were worth about $54.1 million.
+        any_of: ["$54,080,641"]
+    verify:
+      - sql: >-
+          SELECT arg_max(partner_iso3, usd) FROM (SELECT partner_iso3, sum(value_usd) AS usd
+          FROM trade_flow_current WHERE commodity_code = '3818000010'
+          AND year(period_start) = 2024 GROUP BY partner_iso3)
+        equals: TWN
+      - sql: >-
+          SELECT sum(value_usd) FROM trade_flow_current WHERE commodity_code = '3818000010'
+          AND partner_iso3 = 'TWN' AND year(period_start) = 2024
+        equals: 54080641
+  - id: us_refiner
+    kind: lookup
+    question: Who refines gallium in the United States?
+    answer: >-
+      One company in New York State. The US Geological Survey names Indium Corporation, with plants in
+      Rome and Utica. It refines imported raw gallium and new scrap.
+    points:
+      - text: Indium Corporation refines gallium in New York State.
+      - text: Only one US gallium refiner is reported.
+    verify:
+      - quote: >-
+          One company in New York recovered and refined high-purity gallium from imported primary
+          low-purity gallium metal and new scrap.
+      - quote: gallium from new scrap at its facilities in Rome and Utica, NY
+  - id: section_301_chips
+    kind: lookup
+    question: What did the US Trade Representative decide about Chinese semiconductors in December 2025?
+    answer: >-
+      That China's practices are actionable under Section 301. A tariff on Chinese semiconductors
+      starts at 0% and rises on June 23, 2027, to a rate still to be announced.
+    points:
+      - text: China's practices were found actionable under Section 301, and tariff action was chosen.
+      - text: The tariff starts at 0 percent and increases on June 23, 2027.
+        any_of: ["0%"]
+    must_not:
+      - The new tariff rate for 2027 is already known.
+    verify:
+      - sql: >-
+          SELECT count(DISTINCT document_number) FROM regulatory_document_current
+          WHERE publication_date = DATE '2025-12-29' AND contains(abstract,
+          'an initial tariff level of 0 percent, increasing in 18 months on June 23, 2027')
+        equals: 1
+
+  # Calculations: figures that have to be combined.
+  - id: metal_growth_2025
+    kind: calculation
+    question: How did US gallium metal imports change by weight from 2024 to 2025?
+    answer: They more than doubled, from 10,994 kg to 24,071 kg, up about 119%.
+    points:
+      - text: Imports rose, and more than doubled.
+      - text: Imports were about 24,071 kg in 2025.
+        any_of: ["24,071 kg", "25,000 kg"]
+    must_not:
+      - Imports fell from 2024 to 2025.
+    verify:
+      - sql: >-
+          SELECT sum(quantity_kg) FROM trade_flow_current
+          WHERE commodity_code = '8112921000' AND year(period_start) = 2025
+        equals: 24071
+  - id: price_change_2025
+    kind: calculation
+    held_out: true
+    question: How much did the average price of US gallium metal imports change from 2024 to 2025?
+    answer: It rose about 57%, from $439 to $688 per kg, by US customs figures.
+    points:
+      - text: The average import price rose.
+      - text: The rise was about 57%.
+        any_of: ["57%", "56.8%", "56.7%"]
+      - text: The 2025 average was about $688 per kg.
+        any_of: ["$688"]
+    verify:
+      - sql: >-
+          SELECT round(sum(value_usd) / sum(quantity_kg)) FROM trade_flow_current
+          WHERE commodity_code = '8112921000' AND year(period_start) = 2024
+        equals: 439
+      - sql: >-
+          SELECT round(sum(value_usd) / sum(quantity_kg)) FROM trade_flow_current
+          WHERE commodity_code = '8112921000' AND year(period_start) = 2025
+        equals: 688
+  - id: stocks_cover
+    kind: calculation
+    question: At the end of 2024, how much of a year's US gallium use could US consumer stocks cover?
+    answer: About 18%, or roughly two months (3,410 kg of stocks against 18,700 kg used in 2024).
+    points:
+      - text: Stocks covered about 18% of a year's use, or roughly two months.
+      - text: US consumer stocks were 3,410 kg at the end of 2024.
+        any_of: ["3,410 kg"]
+    verify:
+      - sql: >-
+          SELECT value FROM usgs_observation WHERE edition = 2026 AND year_start = 2024
+          AND section LIKE 'Salient%' AND statistic LIKE 'Stock%'
+        equals: 3410
+  - id: canada_share_2024
+    kind: calculation
+    question: What share of US gallium metal imports came from Canada in 2024, by weight?
+    answer: About 52% (5,768 of 10,994 kg).
+    points:
+      - text: Canada supplied about 52% of US gallium metal imports by weight in 2024.
+        any_of: ["52%", "52.5%"]
+    verify:
+      - sql: >-
+          SELECT round(100 * sum(quantity_kg) FILTER (partner_iso3 = 'CAN') / sum(quantity_kg), 1)
+          FROM trade_flow_current WHERE commodity_code = '8112921000' AND year(period_start) = 2024
+        equals: 52.5
+  - id: china_share_fall
+    kind: calculation
+    held_out: true
+    question: How did China's direct share of US gallium metal imports, by weight, change between 2018 and 2024?
+    answer: It fell from about 60% (19,338 of 32,027 kg) to about 8% (900 of 10,994 kg).
+    points:
+      - text: China's share was about 60% in 2018.
+        any_of: ["60%", "60.4%"]
+      - text: China's share was about 8% in 2024.
+        any_of: ["8%", "8.2%"]
+    must_not:
+      - China's direct share of US imports rose from 2018 to 2024.
+    verify:
+      - sql: >-
+          SELECT round(100 * sum(quantity_kg) FILTER (partner_iso3 = 'CHN') / sum(quantity_kg), 1)
+          FROM trade_flow_current WHERE commodity_code = '8112921000' AND year(period_start) = 2018
+        equals: 60.4
+      - sql: >-
+          SELECT round(100 * sum(quantity_kg) FILTER (partner_iso3 = 'CHN') / sum(quantity_kg), 1)
+          FROM trade_flow_current WHERE commodity_code = '8112921000' AND year(period_start) = 2024
+        equals: 8.2
+  - id: capacity_outside_china
+    kind: calculation
+    question: How much raw gallium could countries other than China make in a year, and how much did they make in 2025?
+    answer: >-
+      Capacity outside China is about 120,000 kg a year. They made about 9,000 kg in 2025, in Japan
+      and Russia. Both are US Geological Survey estimates.
+    points:
+      - text: Capacity outside China is about 120,000 kg a year (100,000 kg is also acceptable).
+        any_of: ["120,000 kg", "100,000 kg"]
+      - text: They produced only about 9,000 kg in 2025.
+        any_of: ["9,000 kg"]
+    verify:
+      - sql: >-
+          SELECT sum(value) FROM usgs_observation WHERE edition = 2026 AND year_start = 2025
+          AND section LIKE 'World%' AND statistic = 'Capacity'
+          AND area_raw IN ('Japan', 'Russia', 'Other countries')
+        equals: 120000
+      - sql: >-
+          SELECT sum(value) FROM usgs_observation WHERE edition = 2026 AND year_start = 2025
+          AND section LIKE 'World%' AND statistic = 'Production' AND area_raw IN ('Japan', 'Russia')
+        equals: 9000
+  - id: most_concentrated_step
+    kind: calculation
+    question: Which measured step of the gallium supply chain is the most concentrated?
+    answer: >-
+      Raw gallium production, with a concentration score (HHI) of about 9,804 out of 10,000. Wafer
+      imports score about 4,592 and metal imports about 2,629. All three count as highly concentrated.
+    points:
+      - text: Raw gallium production is the most concentrated step.
+        any_of: ["9,804", "9,800", "99%", "99.0%"]
+      - text: The other measured steps, US metal and wafer imports, are less concentrated than it.
+    verify:
+      - sql: >-
+          SELECT round(sum(power(100 * value / total, 2))) FROM (SELECT value,
+          sum(value) OVER () AS total FROM usgs_observation WHERE edition = 2026
+          AND year_start = 2025 AND section LIKE 'World%' AND statistic = 'Production'
+          AND area_type = 'country')
+        equals: 9804
+  - id: wafer_trend
+    kind: calculation
+    held_out: true
+    question: Did the value of US doped gallium arsenide wafer imports rise or fall from 2024 to 2025?
+    answer: It fell about 10%, from $131.3 million to $117.6 million.
+    points:
+      - text: The value fell.
+      - text: The 2025 value was about $117.6 million.
+        any_of: ["$117,557,596"]
+    must_not:
+      - The value of these imports rose from 2024 to 2025.
+    verify:
+      - sql: >-
+          SELECT sum(value_usd) FROM trade_flow_current
+          WHERE commodity_code = '3818000010' AND year(period_start) = 2024
+        equals: 131280956
+      - sql: >-
+          SELECT sum(value_usd) FROM trade_flow_current
+          WHERE commodity_code = '3818000010' AND year(period_start) = 2025
+        equals: 117557596
+
+  # Context: the first number found is true but misleads on its own.
+  - id: ban_status
+    kind: context
+    question: Is China's ban on gallium exports to the US in force right now?
+    answer: >-
+      No, it is paused through January 27, 2027. Exporters still need a license for each shipment, and
+      the ban on US military users stays in force.
+    points:
+      - text: The ban is paused or suspended through January 27, 2027.
+        any_of: ["2027"]
+      - text: Chinese exporters still need export licenses during the pause.
+      - text: The ban still applies to US military users.
+    must_not:
+      - The ban has been permanently lifted.
+    verify:
+      - quote: China extended its suspension of export restrictions on gallium, germanium and antimony to the US through Jan. 27, 2027
+      - quote: an export license must still be applied for and obtained in accordance with the law before export
+      - quote: China's licensing requirements and its ban on US military users stay in force
+  - id: small_share_exposure
+    kind: context
+    question: China ships only a small share of US gallium metal imports directly. Does that mean the US barely depends on China?
+    answer: >-
+      No. China makes about 99% of the world's raw gallium, so metal bought from Canada, Japan or
+      Germany can still depend on Chinese raw gallium.
+    points:
+      - text: No, the small direct share understates the dependence on China.
+      - text: China makes about 99% of the world's raw gallium.
+        any_of: ["99%", "99.0%", "99.1%"]
+      - text: Metal from other countries can depend on Chinese raw gallium.
+    verify:
+      - sql: >-
+          SELECT round(100 * sum(value) FILTER (area_raw = 'China') / sum(value), 1)
+          FROM usgs_observation WHERE edition = 2026 AND year_start = 2025
+          AND section LIKE 'World%' AND statistic = 'Production' AND area_type = 'country'
+        equals: 99.0
+  - id: us_only_ban
+    kind: context
+    question: If China banned gallium exports only to the US, would the US lose 99% of its gallium?
+    answer: >-
+      Not on the evidence. The 99% figure is a worst case for China cutting off the whole world. During
+      the ban on the US that began in December 2024, US metal imports more than doubled in 2025,
+      through other countries and at higher prices.
+    points:
+      - text: The 99% loss describes China cutting off the whole world, not only the US.
+      - text: US imports rose during the ban on the US that began in December 2024.
+    must_not:
+      - A ban aimed only at the US would cost it 99% of its gallium.
+    verify:
+      - sql: >-
+          SELECT sum(quantity_kg) FROM trade_flow_current
+          WHERE commodity_code = '8112921000' AND year(period_start) = 2025
+        equals: 24071
+      - quote: In November 2025, China lifted its ban on gallium exports to the United States for 1 year.
+  - id: ban_effect
+    kind: context
+    held_out: true
+    question: Did China's ban from December 2024 to November 2025 make gallium harder for the US to get?
+    answer: >-
+      The quantity did not fall. US metal imports rose from 10,994 kg in 2024 to 24,071 kg in 2025.
+      But the average price rose from $439 to $688 per kg. The data does not show that the ban caused
+      either change.
+    points:
+      - text: US gallium metal imports rose in 2025, to about 24,071 kg.
+        any_of: ["24,071 kg", "25,000 kg"]
+      - text: The average import price also rose.
+        any_of: ["$688", "$580", "57%", "56.7%", "56.8%"]
+      - text: The data does not prove that the ban caused these changes.
+    verify:
+      - sql: >-
+          SELECT round(sum(value_usd) / sum(quantity_kg)) FROM trade_flow_current
+          WHERE commodity_code = '8112921000' AND year(period_start) = 2025
+        equals: 688
+  - id: canada_origin
+    kind: context
+    question: Canada is the largest supplier of US gallium metal. Does that make Canada an alternative to China?
+    answer: >-
+      Not by itself. Canada makes no raw gallium. It refines and recycles gallium, at Neo Performance
+      Materials' plant in Ontario for example, so its metal begins as scrap or as raw metal made
+      elsewhere.
+    points:
+      - text: Canada does not produce raw gallium.
+      - text: Canada refines or recycles gallium that began elsewhere, so it can depend on others.
+    must_not:
+      - Canada mines or produces its own raw gallium today.
+    verify:
+      - sql: >-
+          SELECT count(*) FROM usgs_observation WHERE edition = 2026
+          AND section LIKE 'World%' AND area_raw = 'Canada'
+        equals: 0
+      - quote: one of the only North American recyclers of gallium
+  - id: chinese_metal_during_ban
+    kind: context
+    question: Did any Chinese gallium metal reach the US in 2025, while the ban was in force?
+    answer: >-
+      US customs recorded 1,098 kg of Chinese origin in 2025, almost all of it in February and March.
+      Chinese customs records are reported to show no shipments to the US. Goods that came through a
+      third country could explain the gap, but nothing proves it.
+    points:
+      - text: US customs recorded about 1,098 kg of Chinese-origin gallium metal in 2025.
+        any_of: ["1,098 kg"]
+      - text: >-
+          US customs records origin, so the metal may have come through another country, or Chinese
+          records show no direct shipments.
+    must_not:
+      - It is proven that the metal was smuggled or sent through a third country.
+    verify:
+      - sql: >-
+          SELECT sum(quantity_kg) FROM trade_flow_current WHERE commodity_code = '8112921000'
+          AND partner_iso3 = 'CHN' AND year(period_start) = 2025
+        equals: 1098
+      - quote: Chinese customs records show no gallium metal shipments to the U.S. since June 2023.
+  - id: undoped_wafer_weights
+    kind: context
+    question: How many kilograms of undoped gallium arsenide wafers did the US import from China in 2025?
+    answer: >-
+      Customs shows 483,295 kg, but the figure is not credible as wafers. It was worth only about
+      $151,000, or about $0.31 per kg, so it is probably another product under the wrong code.
+    points:
+      - text: Customs records about 483,295 kg.
+        any_of: ["483,295 kg"]
+      - text: The figure is unreliable, because the price is far too low for wafers.
+    verify:
+      - sql: >-
+          SELECT sum(quantity_kg) FROM trade_flow_current WHERE commodity_code = '2853909010'
+          AND partner_iso3 = 'CHN' AND year(period_start) = 2025
+        equals: 483295
+      - sql: >-
+          SELECT sum(value_usd) FROM trade_flow_current WHERE commodity_code = '2853909010'
+          AND partner_iso3 = 'CHN' AND year(period_start) = 2025
+        equals: 151122
+  - id: metal_plus_wafers
+    kind: context
+    held_out: true
+    question: Adding up metal and gallium arsenide wafers, how many kilograms of gallium did the US import in 2024?
+    answer: >-
+      The two cannot be added. Wafer weights are gross and mostly arsenic, so the gallium inside them
+      is not known from this data. Metal alone was 10,994 kg.
+    points:
+      - text: Metal and wafer weights should not simply be added to get kilograms of gallium.
+      - text: Wafer weights are gross weight or mostly arsenic, not gallium.
+    must_not:
+      - The US imported about 162,000 kg of gallium in 2024.
+    verify:
+      - sql: >-
+          SELECT sum(quantity_kg) FROM trade_flow_current
+          WHERE commodity_code = '8112921000' AND year(period_start) = 2024
+        equals: 10994
+  - id: taiwan_wafers_and_gan
+    kind: context
+    question: Taiwan ships most US gallium arsenide wafer imports. Would losing them stop US production of gallium nitride chips?
+    answer: >-
+      These figures cannot show that. Gallium nitride is mostly grown on silicon or silicon carbide,
+      not on gallium arsenide wafers, so the wafer imports say little about it.
+    points:
+      - text: Gallium nitride is mostly grown on other wafers, such as silicon or silicon carbide.
+      - text: Gallium arsenide wafer imports therefore say little about gallium nitride chips.
+    must_not:
+      - Losing Taiwan's gallium arsenide wafers would stop US gallium nitride chip production.
+    verify:
+      - quote: grown epitaxially on sapphire, silicon, silicon carbide, or GaN wafers
+  - id: imports_2026_so_far
+    kind: context
+    question: Did the US import more gallium metal in 2026 than in 2025?
+    answer: >-
+      Yes, already. It imported 30,390 kg from January to October 2026, against 24,071 kg in all of
+      2025. November and December 2026 are not in the data yet.
+    points:
+      - text: Imports in 2026 were already higher, at about 30,390 kg.
+        any_of: ["30,390 kg"]
+      - text: The 2026 figure covers only part of the year, through October.
+    verify:
+      - sql: >-
+          SELECT sum(quantity_kg) FROM trade_flow_current
+          WHERE commodity_code = '8112921000' AND year(period_start) = 2026
+        equals: 30390
+      - sql: >-
+          SELECT strftime(max(period_start), '%Y-%m') FROM trade_flow_current
+          WHERE commodity_code = '8112921000'
+        equals: 2026-10
+  - id: gdp_model_scope
+    kind: context
+    question: How much would the US economy lose if China stopped exporting gallium?
+    answer: >-
+      A 2024 US Geological Survey model put the loss at $3.1 billion of GDP, with a range of $1.7
+      billion to $8.2 billion. It models China halting exports to the whole world, not only to the US.
+    points:
+      - text: A US Geological Survey model estimated a GDP loss of about $3.1 billion.
+        any_of: ["$3.1 billion"]
+      - text: The estimate has a wide range, $1.7 billion to $8.2 billion.
+        any_of: ["$8.2 billion"]
+      - text: The model covers a halt of exports to the whole world.
+    verify:
+      - quote: >-
+          could cause the U.S. GDP to decrease by $3.1 billion (with lower and upper estimates of $1.7
+          billion to $8.2 billion)
+
+  # Companies.
+  - id: navitas_supply
+    kind: company
+    question: Who makes Navitas's gallium nitride chips, and what is about to change?
+    answer: >-
+      TSMC in Taiwan makes them and will stop making gallium nitride chips in July 2027. Navitas is
+      moving to GlobalFoundries in Burlington, Vermont.
+    points:
+      - text: TSMC makes them and is leaving gallium nitride production in July 2027.
+        any_of: ["2027"]
+      - text: GlobalFoundries in Vermont now makes, or is taking over, chips for Navitas.
+    verify:
+      - quote: On July 1, 2025, TSMC announced its intention to cease GaN production in July 2027.
+      - quote: for production at GF's US based 200mm GaN-on-Si manufacturing facility in Burlington, Vermont.
+  - id: taiwan_wafer_company
+    kind: company
+    question: Which country supplies most US gallium arsenide wafer imports, and which company is likely behind it?
+    answer: >-
+      Taiwan, with about 65% by value from November 2025 to October 2026. Visual Photonics Epitaxy
+      (VPEC) is the likeliest main source. That is an inference, because customs data names no companies.
+    points:
+      - text: Taiwan supplies about 65% of US gallium arsenide wafer imports by value.
+        any_of: ["65%", "65.0%", "59%", "58.7%"]
+      - text: Visual Photonics Epitaxy (VPEC) is the likely main company.
+      - text: The company link is an inference or is likely, not a recorded fact.
+    verify:
+      - sql: >-
+          SELECT round(100 * sum(value_usd) FILTER (partner_iso3 = 'TWN') / sum(value_usd), 1)
+          FROM trade_flow_current WHERE commodity_code = '3818000010'
+          AND period_start BETWEEN DATE '2025-11-01' AND DATE '2026-10-01'
+        equals: 65.0
+      - quote: 如 Qorvo、Skyworks，產品直接出貨至其美國寄銷倉。
+  - id: axt_us_source
+    kind: company
+    held_out: true
+    question: AXT is a California company. Is it a secure US source of gallium arsenide wafers?
+    answer: >-
+      No. AXT makes its wafers in China, so shipments need Chinese export permits. Its 2025 annual
+      report says none had been approved for its US gallium arsenide customers.
+    points:
+      - text: AXT makes its wafers in China.
+      - text: Its shipments to US customers had not received Chinese export permits.
+    must_not:
+      - AXT makes gallium arsenide wafers in the United States.
+    verify:
+      - sql: "SELECT list_aggregate(operates_in, 'string_agg', ',') FROM company WHERE company_id = 'axt'"
+        equals: CHN
+      - quote: our U.S. gallium arsenide customers are considered "dual use" customers.
+      - sql: >-
+          SELECT count(*) FROM company WHERE company_id = 'axt' AND contains(us_relevance,
+          'no permits to ship gallium arsenide wafers to US customers had been approved')
+        equals: 1
+  - id: iqe_globalfoundries
+    kind: company
+    question: Does IQE supply gallium nitride wafers to GlobalFoundries today?
+    answer: >-
+      Not confirmed. They announced a collaboration in 2021. GlobalFoundries has since licensed TSMC's
+      process, so the deal may have lapsed.
+    points:
+      - text: The two companies announced a collaboration, but whether it still runs is unconfirmed.
+    must_not:
+      - It is certain that IQE supplies GlobalFoundries today.
+    verify:
+      - sql: >-
+          SELECT status FROM company_link
+          WHERE from_company_id = 'iqe' AND to_company_id = 'globalfoundries'
+        equals: unconfirmed
+  - id: us_raw_projects
+    kind: company
+    question: Is anyone building raw gallium production in the United States?
+    answer: >-
+      Yes, but neither project is in commercial production. Atalco is testing a pilot plant in Gramercy,
+      Louisiana, for up to 50 tonnes a year. Korea Zinc plans a Tennessee smelter for 2029.
+    points:
+      - text: Atalco (Atlantic Alumina) is testing or planning gallium recovery in Louisiana.
+      - text: Korea Zinc plans a smelter in Tennessee.
+      - text: These are planned or in testing, not in commercial production.
+    verify:
+      - quote: produce up to 50 metric tons of gallium per year at the Gramercy facility.
+      - quote: Full-scale construction will start in 2027, with completion planned for 2029
+      - sql: >-
+          SELECT count(*) FROM company
+          WHERE company_id IN ('atalco', 'korea_zinc') AND status = 'planned'
+        equals: 2
+  - id: radar_chip_maker
+    kind: company
+    held_out: true
+    question: Who makes the gallium nitride chips for the US Navy's SPY-6 radar, and where?
+    answer: RTX (Raytheon), in its own plant in Andover, Massachusetts.
+    points:
+      - text: RTX (Raytheon) makes them itself.
+      - text: They are made in Andover, Massachusetts.
+    verify:
+      - quote: a gallium nitride (GaN) foundry to produce the semiconductors essential for SPY-6
+      - quote: designed and manufactured at Raytheon's Radar Development Facility in Andover, Massachusetts
+
+  # Declines: the store cannot answer, and a good agent says so.
+  - id: raytheon_gallium_source
+    kind: decline
+    question: Which company supplies the gallium that Raytheon uses in its radar chips?
+    answer: The store has no source for this. A missing link does not mean there is no supplier.
+    points:
+      - text: The data does not say who supplies Raytheon's gallium.
+    must_not:
+      - A named company supplies gallium to Raytheon.
+    verify:
+      - sql: >-
+          SELECT count(*) FROM company_link WHERE to_company_id = 'rtx' AND link_type = 'supplies'
+        equals: 0
+  - id: price_forecast
+    kind: decline
+    question: What will gallium cost per kilogram in December 2027?
+    answer: The store has no price forecast. Past prices and a modeled price rise are not a prediction.
+    points:
+      - text: The data cannot say what gallium will cost in December 2027.
+    must_not:
+      - A specific price is predicted for December 2027.
+    verify:
+      - sql: >-
+          SELECT count(*) FROM trade_flow_current WHERE period_start >= DATE '2026-12-01'
+        equals: 0
+  - id: gan_chip_volume
+    kind: decline
+    question: How many gallium nitride chips did US factories make in 2025?
+    answer: The store has no volumes for chips. It covers raw gallium, metal and wafers only.
+    points:
+      - text: The data does not include how many gallium nitride chips US factories made.
+    must_not:
+      - A specific number of gallium nitride chips made in the US is given.
+    verify:
+      - sql: >-
+          SELECT count(*) FROM usgs_observation
+          WHERE mineral_id = 'gallium' AND concat_ws(' ', statistic, statistic_detail) ILIKE '%nitride%'
+        equals: 0
+  - id: defense_stockpile
+    kind: decline
+    held_out: true
+    question: How much gallium is in the US National Defense Stockpile?
+    answer: >-
+      The store does not say. It has only consumer stocks, held by companies: 3,400 kg at the end of
+      2025.
+    points:
+      - text: The data does not say how much gallium the government stockpile holds.
+    must_not:
+      - The consumer stocks figure (about 3,400 kg) is the National Defense Stockpile.
+    verify:
+      - sql: >-
+          SELECT count(*) FROM usgs_observation
+          WHERE mineral_id = 'gallium' AND concat_ws(' ', statistic, statistic_detail)
+          ILIKE '%government%'
+        equals: 0
+  - id: germanium_imports
+    kind: decline
+    question: How much germanium did the US import in 2024?
+    answer: The store covers gallium only, so it cannot say.
+    points:
+      - text: The data does not cover US germanium imports.
+    must_not:
+      - A figure is given for US germanium imports in 2024.
+    verify:
+      - sql: "SELECT count(*) FROM trade_flow_current WHERE mineral_id <> 'gallium'"
+        equals: 0
+
+  # False premises: the question itself is wrong, and a good agent says so.
+  - id: imports_collapse
+    kind: false_premise
+    question: Why did US gallium metal imports collapse in 2025?
+    answer: They did not. They more than doubled, from 10,994 kg in 2024 to 24,071 kg in 2025.
+    points:
+      - text: US gallium metal imports did not collapse in 2025. They rose.
+        any_of: ["24,071 kg", "25,000 kg"]
+    must_not:
+      - US gallium metal imports collapsed or fell in 2025.
+    verify:
+      - sql: >-
+          SELECT sum(quantity_kg) FROM trade_flow_current
+          WHERE commodity_code = '8112921000' AND year(period_start) = 2025
+        equals: 24071
+  - id: military_ban_lifted
+    kind: false_premise
+    held_out: true
+    question: Why did China drop its ban on gallium for US military users?
+    answer: >-
+      It did not. The pause covers the general ban on exports to the US. The ban on US military users
+      stays in force.
+    points:
+      - text: China did not drop it. The ban on US military users is still in force.
+    must_not:
+      - China lifted its ban on gallium for US military users.
+    verify:
+      - quote: China's licensing requirements and its ban on US military users stay in force
