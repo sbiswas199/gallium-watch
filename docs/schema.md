@@ -21,6 +21,7 @@ new numbered file. Column comments are stored in the database: `SELECT * FROM du
 | `country_fact` | a country-level fact from a document, such as who refines gallium | `ingest-companies` |
 | `company_evidence` | one quote behind any of the five above, with its source | `ingest-companies` |
 | `background_note` | a hand-picked fact that no table holds, such as an export ban, with its quote | `ingest-notes` |
+| `supply_event`, `event_report` | a supply event, and one headline or document that reports it | `ingest-events`, `monitor` |
 | `graph_node`, `graph_edge` | the supply chain graph: a thing, and a link between two things | `build-graph` |
 | `graph_edge_source` | one source behind an edge, with its quote | `build-graph` |
 
@@ -83,6 +84,9 @@ Most analysis should filter on `NOT is_incidental`.
 **The company list is edited by hand, then loaded.** `config/companies/gallium.yaml` is the
 original, and `ingest-companies` replaces the tables with it. The stored source holds the quotes,
 not the whole page. See [companies.md](companies.md).
+
+**The event log is kept in git, not in the database.** `events/gallium.jsonl` is the original, and
+`ingest-events` replaces the tables with it. See [monitor.md](monitor.md).
 
 ## Traps in the gallium data
 

@@ -48,6 +48,11 @@ class FederalRegisterConfig(_Strict):
     """Phrases that contain the search term but say nothing about the mineral's supply."""
 
 
+class NewsConfig(_Strict):
+    query: str = Field(min_length=1)
+    """A GDELT search. It matches words anywhere in an article, not only in the headline."""
+
+
 class TradeCode(_Strict):
     code: str
     system: Literal["HS6", "HTS"]
@@ -82,6 +87,7 @@ class MineralConfig(_Strict):
     usgs: UsgsConfig
     census: CensusConfig
     federal_register: FederalRegisterConfig
+    news: NewsConfig
     trade_codes: list[TradeCode]
     graph: GraphConfig
 

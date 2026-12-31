@@ -36,6 +36,10 @@ federal_register:
     # A plant, island bedstraw.
     - gallium catalinense
 
+news:
+  # English only, because the event log and the brief quote headlines word for word.
+  query: gallium sourcelang:english
+
 # HS (Harmonized System) codes are the customs classification for traded goods.
 # Only the first 6 digits are shared worldwide; longer codes are national.
 trade_codes:

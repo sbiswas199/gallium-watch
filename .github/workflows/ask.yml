@@ -40,6 +40,7 @@ jobs:
           for step in ingest-usgs ingest-trade ingest-federal-register ingest-companies ingest-notes build-graph; do
             uv run --no-dev gallium-watch "$step"
           done
+      - run: uv run --no-dev gallium-watch ingest-events
       # The question goes in through the environment, so it cannot run as a command.
       - env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}

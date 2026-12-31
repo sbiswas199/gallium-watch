@@ -19,6 +19,7 @@ It answers a question from the stored data and links every claim to a source.
 | `companies` | Companies, plants, and who supplies whom |
 | `background_notes` | Export bans, uses, and published impact estimates |
 | `search_regulations` | US government rules and notices |
+| `recent_events` | Supply events found in the news and the Federal Register |
 | `calculate` | Sums, ratios and percentages of figures already in the evidence |
 
 ## What the check does
@@ -40,7 +41,8 @@ A claim stands only if:
 Each claim shows a confidence score: the lowest score among the evidence it cites. Claims marked
 *Inference* are the model's own conclusions.
 
-The agent does not search news. That comes with the event monitor.
+News comes from the [event monitor](monitor.md), which stores headlines and not articles. The agent can
+say what was reported, not whether it is true.
 
 ## Model and cost
 
