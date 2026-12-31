@@ -15,6 +15,8 @@ new numbered file. Column comments are stored in the database: `SELECT * FROM du
 | `trade_flow_current` | view: `trade_flow` with only the newest download | |
 | `regulatory_document` | one US government rule or notice that names the mineral | `ingest-federal-register` |
 | `regulatory_document_current` | view: `regulatory_document` with only the newest version of each | |
+| `company`, `company_link` | a hand-picked company, and a link between two of them | `ingest-companies` |
+| `company_evidence` | one quote behind a company or a link, with its source | `ingest-companies` |
 
 Graph node and edge tables come with the graph itself.
 
@@ -53,6 +55,10 @@ total that Census publishes for that month.
 **Passing mentions are marked, not deleted.** `regulatory_document.is_incidental` is true when
 every mention in the excerpt is one of the `incidental_phrases` in the mineral's config file.
 Most analysis should filter on `NOT is_incidental`.
+
+**The company list is edited by hand, then loaded.** `config/companies/gallium.yaml` is the
+original, and `ingest-companies` replaces the tables with it. The stored source holds the quotes,
+not the whole page. See [companies.md](companies.md).
 
 ## Traps in the gallium data
 
