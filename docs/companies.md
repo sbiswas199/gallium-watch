@@ -1,6 +1,6 @@
 # The gallium companies
 
-Twenty-two companies, picked by hand for how much they matter to US supply. The list is worldwide,
+Twenty-three companies, picked by hand for how much they matter to US supply. The list is worldwide,
 because the US makes no raw gallium. The data is in
 [`config/companies/gallium.yaml`](../config/companies/gallium.yaml), which has the source and quote
 for every line here.
@@ -33,6 +33,7 @@ for every line here.
 | Wafer | [Freiberger Compound Materials](https://freiberger.com/en): Makes gallium arsenide wafers in Freiberg, Germany. A main wafer source outside China, but in 2023 it relied on Chinese gallium. | Germany | Active | 0.7 |
 | Wafer | [Sumitomo Electric](https://global-sei.com/usa/sesmi/): Makes gallium arsenide and gallium nitride wafers. Has a wafer finishing plant in Hillsboro, Oregon. | Japan, US | Active | 0.7 |
 | Epitaxy | [IQE](https://compoundsemiconductor.net/article/124670/IQEand_s_revitalising_reboot): Grows the thin gallium layers on wafers that chipmakers then turn into chips. Has US plants, and supplies US chipmakers. | UK, US, Taiwan | Active | 0.7 |
+| Epitaxy | [Visual Photonics Epitaxy (VPEC)](https://blog.fugle.tw/post/earnings-call-2455-2025-12-11): Grows gallium arsenide chip layers on wafers, mostly for the radio chips in phones. The likeliest main source of Taiwan's wafer shipments to the US. Ships to US warehouses for Skyworks and the former Qorvo. | Taiwan | Active | 0.7 |
 | Device | [TSMC](https://www.sec.gov/Archives/edgar/data/1821769/000182176926000007/nvts-20251231.htm): Contract chipmaker for gallium nitride power chips, leaving that business in July 2027. Its exit means US chip designers such as Navitas must move to other factories. | Taiwan | Active | 0.9 |
 | Device | [GlobalFoundries](https://gf.com/news-and-events/news/navitas-delivers-latest-gen-5-ganfast-manufactured-in-the-u-s-through-globalfoundries-partnership-to-accelerate-ai-infrastructure/): Contract chipmaker that makes gallium nitride chips in Burlington, Vermont. Licensed TSMC's gallium nitride process and now makes chips in the US for Navitas. | US | Active | 0.9 |
 | Device | [WIN Semiconductors](https://compoundsemiconductor.net/article/126056/A_seismic_shift_in_the_supply_chain): The largest contract maker of gallium arsenide chips. Factory for chip designers without their own gallium arsenide plant. | Taiwan | Active | 0.7 |
@@ -60,6 +61,8 @@ them by country only.
 | IQE | [supplies wafers with grown chip layers (epiwafers) to](https://semiconductor-today.com/news_items/2025/dec/iqe-lumentum-081225.shtml) | Lumentum | 0.7 | The announcement does not name the wafer material. Gallium arsenide is inferred, because Lumentum says it makes these lasers from it. |
 | IQE | [supplies wafers with grown chip layers (epiwafers) to](https://ir.qorvo.com/news-releases/news-release-details/rf-micro-devicesr-outsource-manufacturing-wafer-starting) | Skyworks (includes Qorvo) | 0.5 | Signed by RF Micro Devices, which became Qorvo and is now part of Skyworks. No recent source found shows it still runs. |
 | IQE | [supplies gallium nitride on silicon epiwafers to](https://semiconductor-today.com/news_items/2021/oct/iqe-gf-211021.shtml) | GlobalFoundries | 0.5 | GlobalFoundries has since licensed TSMC's process, so this may have lapsed. |
+| VPEC | [supplies gallium arsenide epiwafers to](https://blog.fugle.tw/post/earnings-call-2455-2025-12-11) | Skyworks (includes Qorvo) | 0.7 | From notes on VPEC's investor call, before the two customers merged. No volume is given. |
+| VPEC | [supplies gallium arsenide epiwafers to](https://blog.fugle.tw/post/earnings-call-2455-2025-12-11) | WIN Semiconductors | 0.7 | Stays in Taiwan, so it is not part of US wafer imports. |
 | WIN Semiconductors | [supplies contract-made chips to](https://ir.macom.com/node/8586/pdf) | MACOM | 0.5 | A 2011 supplier award. MACOM's 2026 annual report does not name its outside factories. |
 | AXT | [owns 25% of](https://www.sec.gov/Archives/edgar/data/1051627/000143774926036542/R52.htm) | Xiaoyi Xingan Gallium | 0.9 | No source found says whether Xiaoyi sells its gallium to AXT. |
 | MACOM | [owns 12% of](https://ir.macom.com/static-files/bd2be4e4-354e-4778-b8b5-779368b7f39d) | IQE | 0.9 |  |
@@ -94,6 +97,9 @@ on exact words.
 
 ## Left out
 
+- [Advanced Wireless Semiconductor (AWSC), Taiwan](https://blog.fugle.tw/post/earnings-call-2455-2025-12-11): A chip factory that buys wafers from VPEC. It sells chips, not wafers, so it does not explain US wafer imports.
+- [IntelliEPI (IET-KY)](https://www.taipeitimes.com/News/biz/archives/2026/08/28/2003863247): Listed in Taiwan, but its wafer plant is in Richardson, Texas.
+- [LandMark Optoelectronics, Taiwan](https://technews.tw/2026/03/17/taiwan-epi-wafers-and-optical-communication/): Works in indium phosphide, not gallium arsenide, according to the source.
 - [Zhuhai Fangyuan, East Hope, Beijing JiYa and other Chinese producers](https://pubs.usgs.gov/myb/vol1/2022/myb1-2022-gallium.pdf): Real producers, but more names from one country add little to the US picture.
 - [Metlen (Greece)](https://persportaal.anp.nl/artikel/CSN-290726044/metlen-signs-landmark-gallium-supply-agreement): Planned. Agreed to sell about 25% of future output to a US technology company it does not name. First to add if the buyer is named.
 - [Metallium](https://www.prnewswire.com/news-releases/metallium-announces-off-take-agreement-with-indium-corporation-for-critical--precious-metals-including-gallium-and-germanium-302729571.html): Has a 10-year deal to sell recycled gallium to Indium Corporation, but gives no gallium tonnage.

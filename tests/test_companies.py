@@ -23,7 +23,7 @@ def test_every_claim_has_a_source_url(con: duckdb.DuckDBPyConnection, tmp_path: 
     company_list = companies.load(PATH)
     for _ in range(2):  # A repeat run replaces the rows instead of adding to them.
         result = companies.ingest(con, company_list=company_list, data_dir=tmp_path)
-    assert 15 <= result.companies <= 22
+    assert 15 <= result.companies <= 23
     uncited = con.execute(
         "SELECT claim_id FROM (SELECT company_id AS claim_id, 'company' AS claim_type FROM company "
         "UNION ALL SELECT link_id, 'link' FROM company_link) "

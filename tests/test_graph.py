@@ -121,9 +121,16 @@ def test_company_removal_strands_only_buyers_without_another_supplier(
 
 
 def test_large_suppliers_without_a_listed_company_are_reported(graph: metrics.Graph) -> None:
-    gaps = metrics.uncovered(graph, USA)
-    assert ("wafer", "country:TWN") in gaps
-    assert ("wafer", "country:JPN") not in gaps
+    assert metrics.uncovered(graph, USA) == []
+    # Taiwan's only listed wafer suppliers grow layers on wafers, which the customs code includes.
+    graph.remove_nodes_from(["company:vpec", "company:iqe"])
+    assert metrics.uncovered(graph, USA) == [("wafer", "country:TWN")]
+
+
+def test_grown_layer_makers_count_towards_wafer_imports(graph: metrics.Graph) -> None:
+    removals = {r.company: r for r in metrics.remove_companies(graph, USA)}
+    assert removals["company:vpec"].ceilings == {"wafer": pytest.approx(0.6)}
+    assert "company:skyworks" not in removals["company:iqe"].stranded  # VPEC also supplies it.
 
 
 def test_outputs(

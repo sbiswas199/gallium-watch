@@ -8,8 +8,9 @@ code, so download it first).
 
 - **China is the chokepoint for everything.** It makes 99% of raw gallium. It ships only 7% of US
   metal imports itself, so trade figures alone hide the dependence.
-- **Taiwan is the second.** It ships about two thirds of US gallium arsenide wafer imports by value,
-  and no company on our list explains that.
+- **Taiwan is the second.** It ships about two thirds of US gallium arsenide wafer imports by value.
+  One company, Visual Photonics Epitaxy (VPEC), probably accounts for most of that.
+  [How we know](#who-is-behind-taiwans-wafers).
 - **Canada is third, and partly an illusion.** It ships nearly half of US metal but makes no raw
   gallium, so its metal began as scrap or as someone else's raw metal.
 - **IQE has the most known customers.** That may only mean it publishes more than others do.
@@ -56,7 +57,8 @@ code, so download it first).
 
 | Company | Known customers | Customers with no other supplier found |
 | --- | --- | --- |
-| IQE | GlobalFoundries (unconfirmed), Lumentum, MACOM, Skyworks (includes Qorvo) (unconfirmed) | GlobalFoundries (unconfirmed), Lumentum, Skyworks (includes Qorvo) (unconfirmed) |
+| IQE | GlobalFoundries (unconfirmed), Lumentum, MACOM, Skyworks (includes Qorvo) (unconfirmed) | GlobalFoundries (unconfirmed), Lumentum |
+| Visual Photonics Epitaxy (VPEC) | Skyworks (includes Qorvo), WIN Semiconductors | WIN Semiconductors |
 | GlobalFoundries | Navitas Semiconductor | none |
 | TSMC | Navitas Semiconductor | none |
 | WIN Semiconductors | MACOM (unconfirmed) | none |
@@ -66,9 +68,35 @@ code, so download it first).
 ### Large suppliers with no company on the list
 
 - Republic of Korea: refined gallium metal
-- Taiwan: wafers
 
 <!-- tables:end -->
+
+## Who is behind Taiwan's wafers
+
+Customs data names countries, not companies, so this is an estimate and not a customs record.
+
+VPEC grows thin chip layers on gallium arsenide wafers. Notes from its
+[December 2025 investor call](https://blog.fugle.tw/post/earnings-call-2455-2025-12-11) say it ships
+straight to US warehouses for Skyworks and Qorvo, which merged in October 2026.
+
+| Year | VPEC sales | US share of sales | VPEC sales to the US | US wafer imports from Taiwan | Ratio |
+| --- | --- | --- | --- | --- | --- |
+| 2024 | NT$3.24 billion | 41.6% | about $42 million | $54.1 million | 78% |
+| 2025 | NT$3.38 billion | 41.2% | about $45 million | $69.0 million | 65% |
+
+Sales and US shares come from [a Taiwanese finance blog](https://7evenguy.com/what-is-2455-doing/)
+that cites VPEC's annual report. The report itself could not be opened to check them. The 2025 sales
+figure also matches [a stock exchange filing](https://www.moneydj.com/kmdj/news/newsviewer.aspx?a=07ff0b58-07ad-48d2-a4e5-90caa5033815).
+Dollars use the [IRS yearly average rates](https://www.irs.gov/individuals/international-taxpayers/yearly-average-currency-exchange-rates).
+Imports are Census figures for customs code 3818000010.
+
+- **The ratio is rough.** VPEC counts sales by where the customer is based, which may not be where the
+  wafers go. Some sales are indium phosphide wafers, which use another customs code.
+- **The rest is unexplained.** IQE also makes gallium arsenide wafers with grown layers in Taiwan, so
+  it is the next candidate. No source found says that plant ships to the US.
+- **The buyers are concentrated too.** Both named US customers are now one company, Skyworks.
+- **It still leads back to China.** The same call notes say VPEC is buying more German and Japanese
+  base wafers, at higher prices, because of China's gallium export controls.
 
 ## Limits
 
@@ -79,8 +107,10 @@ code, so download it first).
   those steps have companies but no HHI. Gallium nitride mostly skips the wafer step, so the wafer
   figures say little about it.
 - **Imported metal can be raw or refined.** The US customs code covers both.
-- **The wafer code is broad.** Taiwan's wafers may include ones with chip layers already grown on
-  them. Whether customs files those here was not confirmed.
+- **The wafer code is broad.** It covers bare wafers and wafers with chip layers already grown on
+  them. [US Customs guidance](https://www.govinfo.gov/content/pkg/GOVPUB-HS4_100-PURL-LPS73240/pdf/GOVPUB-HS4_100-PURL-LPS73240.pdf)
+  (2006, page 15) puts goods with a uniform grown layer under the same heading, 3818. The data
+  cannot split the two.
 - **South Korea's share depends on the measure.** It is 11% by weight and 4% by value, because its
   metal is cheap. It may be scrap or low grade.
 - **Company figures are ceilings.** "At most" is the share of every country the company works in, so
