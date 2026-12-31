@@ -46,7 +46,7 @@ for every line here.
 
 ## The plants
 
-The same file lists 16 plants that a cited source names, such as Neo's in Peterborough, Ontario. The
+The same file lists 17 plants that a cited source names, such as Neo's in Peterborough, Ontario. The
 other companies have plants too, but the sources cited here do not name them, so the graph places
 them by country only.
 

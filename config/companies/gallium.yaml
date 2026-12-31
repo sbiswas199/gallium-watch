@@ -145,6 +145,30 @@ sources:
     publisher: Skyworks Solutions
     title: Form 10-K for the year ended October 2, 2026
     url: https://www.sec.gov/Archives/edgar/data/4127/000000412726000055/swks-20261002.htm
+  macom-chips-2025:
+    publisher: National Institute of Standards and Technology (CHIPS program)
+    title: MACOM (Massachusetts), Lowell
+    url: https://www.nist.gov/chips/macom-massachusetts-lowell
+    published: 2025-01-13
+  macom-rtp-2025:
+    publisher: Semiconductor Today
+    title: MACOM takes over the RTP wafer fab
+    url: https://www.semiconductor-today.com/news_items/2025/jul/macom-250725.shtml
+    published: 2025-07-25
+  qorvo-10k-2026:
+    publisher: Qorvo (now part of Skyworks)
+    title: Form 10-K for the year ended March 28, 2026
+    url: https://www.sec.gov/Archives/edgar/data/1604778/000162828026032873/rfmd-20260328.htm
+  us-fab-guide-2026:
+    publisher: Nexus Semiconductor Recruitment
+    title: Every Major Semiconductor Fab In The US
+    url: https://nexussemiconductor.com/insights/industry/every-major-semiconductor-fab-in-the-us-the-2026-state-by-state-guide/
+    published: 2026-09-15
+  skyworks-newbury-2007:
+    publisher: Microwave Journal
+    title: Skyworks Expands Manufacturing Capacity
+    url: https://www.microwavejournal.com/articles/13330-skyworks-expands-manufacturing-capacity
+    published: 2007-10-25
   raytheon-2026-06:
     publisher: Semiconductor Today
     title: Raytheon SPY-6 radar production
@@ -567,10 +591,12 @@ facilities:
     country: USA
     stages: [device]
     status: active
-    confidence: 0.7
+    confidence: 0.9
     evidence:
       - source: macom-10k-2026
         quote: We operate semiconductor fabrication facilities at our Lowell, Massachusetts headquarters
+      - source: macom-chips-2025
+        quote: Expanding and modernizing MACOM's Massachusetts facility would increase the production of 100mm Gallium Nitride
   - id: macom_rtp
     company: macom
     name: "Research Triangle Park, North Carolina"
@@ -581,6 +607,8 @@ facilities:
     evidence:
       - source: macom-10k-2026
         quote: "our RTP, North Carolina wafer fabrication facilities"
+      - source: macom-rtp-2025
+        quote: The fab produces gallium nitride on silicon carbide (GaN-on-SiC) process technologies
   - id: skyworks_hillsboro
     company: skyworks
     name: "Hillsboro, Oregon"
@@ -591,16 +619,32 @@ facilities:
     evidence:
       - source: skyworks-10k-2026
         quote: "wafer fabrication facilities in Hillsboro, Oregon and Richardson, Texas"
+      - source: us-fab-guide-2026
+        quote: "Skyworks (formerly Qorvo), Hillsboro: GaAs RF fab"
   - id: skyworks_richardson
     company: skyworks
     name: "Richardson, Texas"
     country: USA
     stages: [device]
     status: active
-    confidence: 0.7
+    confidence: 0.9
     evidence:
       - source: skyworks-10k-2026
         quote: "wafer fabrication facilities in Hillsboro, Oregon and Richardson, Texas"
+      - source: qorvo-10k-2026
+        quote: "GaN and GaAs foundry and assembly services from our Richardson, Texas manufacturing facility"
+  - id: skyworks_newbury_park
+    company: skyworks
+    name: "Newbury Park, California"
+    country: USA
+    stages: [device]
+    status: active
+    confidence: 0.7
+    evidence:
+      - source: skyworks-newbury-2007
+        quote: internal gallium arsenide heterojunction bipolar transistor (HBT) fabrication facility in Newbury Park, California
+      - source: skyworks-10k-2026
+        quote: our semiconductor wafer fabrication facilities in Newbury Park, California, and Woburn, Massachusetts
   - id: rtx_andover
     company: rtx
     name: "Andover, Massachusetts"
